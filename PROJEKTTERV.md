@@ -1,0 +1,203 @@
+# Mecseki Láthatatlanok
+
+**Megvalósítási terv az IntelliJ IDEA-ban készülő Prog 2 beadandóhoz.** Ez a fájl tartalmazza az első kiadás játékszabályait, a kiírandó magyar szövegeket, az osztályok feladatait és az átvételi feltételeket. A kezdőértékek és a számszerű hatások első, játszható beállítások. A november 27-i próba során módosíthatók.
+
+## 1. Játékötlet és keretek
+
+Egyjátékos, magyar nyelvű, konzolos túlélőjáték. A játékos négy férfi közös készleteiről és ellátásáról dönt az 1956. novemberi Mecsekben. Tíz napon át minden reggel, délután és este egyetlen akciót választhat. A cél legalább egy emberrel megérni a tizedik nap végét úgy, hogy a veszélyszint végig 100 alatt maradjon. A játékos döntéseinek hosszabb távú következményét a végső névsor és a megmaradt készletek mutatják meg. Egy menet célideje legfeljebb 15 perc, időkorlát nélkül.
+
+A történet történelmi fikció. A közönség már hallott a Mecseki Láthatatlanokról, ezért a nyitány rögtön a négy férfi helyzetét mutatja meg. A szereplők, a találkozások és a füzet bejegyzései kitaláltak. A játék léptéke egy tábor mindennapi élete. A pécsi út eredményét a program rövid szöveggel és játékértékekkel közli.
+
+**A névsor:** Bálintnál van a kockás füzet, a társai Imre, Feri és Jóska. Mind a négy tag korábbi foglalkozását a játékos választja meg. Minden pék +3 élelmet, minden ápoló +1 gyógyszert, minden szerelő +1 felszerelést ad egyszer a közös alapkészlethez. A szakmák ismételhetők. A négy férfi azonos szabályok szerint játszik. Személyessé a nevük és a füzetben olvasható emlékeik teszik őket. A pék, az erdész vagy a levelet hozó asszony szöveges mellékszereplők. Minden mechanikát a csoport, a készletek és az eltelt idő ír le.
+
+## 2. Indítás és befejezés
+
+A főmenü sorrendje: **1. Új játék · 2. Ranglista · 3. Játékszabályok · 0. Kilépés**. Az Új játék után legelőször az alábbi kérdés jelenik meg, az expozícióból még egyetlen sor sem látszik.
+
+> Elolvasod a bevezetőt?
+>
+> 1. Elolvasom  
+> 2. Tovább a foglalkozásokhoz
+
+Az **Elolvasom** választás szövege:
+
+> 1956 novembere, Mecsek. Az asztalon négy bádogbögre áll, mellettük egy kockás füzet. Bálint a ceruzája hegyével négyfelé oszt egy veknit. „Ma még könnyű számolni” – mondja. Holnap is enni kell.
+
+A bevezetőt követő Enter vagy az átugrás után a négy tag foglalkozásválasztása következik. Ezután jelenik meg az első kötelező jelenet és a bónuszokkal növelt kezdőkészlet.
+
+**A Játékszabályok menüpont szövege:**
+
+> Tartsd életben a csoportot tíz napig. Reggel, délután és este egy-egy döntésed van. Minden este egy adag étel kell fejenként. Mindkét útnál a játékos jelöli meg az erőforrást. A pécsi út nagyobb mennyiséget hoz, de növeli a veszélyt. Gyógyszerrel egy embert kezelhetsz. Pihenéssel javíthatsz a morálon. Ha senki nem marad életben vagy a veszély eléri a 100-at, a játék véget ér.
+
+**Befejezések** (a szögletes zárójelek közötti adatot a program helyettesíti):
+
+- Győzelem: „A tizedik estét [N] ember érte meg. Beírod a számot. Alatta ott vannak a nevek.” A következő sorban jelenjen meg az életben maradt tagok neve.
+- Vereség 100-as veszélynél: „A füzet az asztalon marad. A csoportot elfogták.” Az életben maradt emberek tényleges száma kerül az eredménybe.
+- Vereség, ha mindenki meghalt: „A ceruza a füzet gerincében marad. Az esti bejegyzést már senki sem írja meg.”
+
+A zárómondat után következik az eredmény mentése és a ranglista. Idő előtti, önkéntes kilépéshez külön megerősítés kell. Félbehagyott menethez nem készül eredménysor.
+
+## 3. Tíz reggel – a rögzített történet
+
+Minden elért napon pontosan egyszer, reggel, az első választás előtt kell kiírni a megfelelő sort. **Csak a 3., 5. és 7. reggeli jelenet módosít játékértéket.** A többi sor kizárólag elbeszélés. A korábbi füzetbejegyzéseket később akkor is el lehet olvasni, ha a szerzőjük már kiesett.
+
+| Nap | Cím | A játékosnak megjelenő szöveg | Hatás |
+|---|---|---|---|
+| 1. | Névsor | Bálint a füzet első lapjára írja: Imre, Feri, Jóska. A saját nevét majdnem elfelejti. A négy név alá odakerül az első dátum. | Nincs. |
+| 2. | A villamosjegy | A második laphoz pécsi villamosjegy tapad. A hátán Imre írása: „Ezzel utaztam utoljára hazáig.” | Nincs. |
+| 3. | Az alsó polc | Éjjel beázott az alsó polc. Ahol tegnap a kétszersültet tartottátok, barna papír tapad a deszkához. Újra kell számolni, mi maradt szárazon. | Élelem −2 adag, legalább 0 marad. |
+| 4. | A pék receptje | Az öreg pék beköszön. A füzetben meglátja a „vasárnapi leves” feliratot, ceruzát kér, és aláírja: „A galuskát kisebbre! Megdagad.” A nevét nem teszi oda. | Nincs. |
+| 5. | A kék pulóver | Egy pécsi asszony összehajtott cédulát tesz az asztalra. „A kék pulóvered kész. Anyád.” Aláírás nincs. Az üzenetet még egyszer felolvassátok. | Morál +8. |
+| 6. | Négy szó | A pulóverről szóló cédulával szemközt négy szó áll apró betűkkel: „Jó lesz. Köszönöm, anyám.” A lapot valaki már gondosan körbehajtotta, hogy borítékba férjen. | Nincs. |
+| 7. | Az üres hely | Az asszony mára ígérte, hogy visszajön a válaszért. A reggeli után is ott fekszik az összehajtott lap az üres pad szélén. | Morál −8. |
+| 8. | Az erdész rajza | Az erdész megáll az ajtóban, és belelapoz a füzetbe. Egy perc múlva ott a névsor mellett egy apró szarvas. „A lába túl hosszú lett” – mondja, de már nem radírozza ki. | Nincs. |
+| 9. | Odahaza | Az utolsó előtti lap tetején egy kérdés: „Mit csinálsz először odahaza?” Alatta Feri régi bejegyzése: „Leveszem a cipőmet. Egyszer én is mezítláb megyek be a konyhába.” | Nincs. |
+| 10. | Az utolsó oldal | A füzet az első lapnál nyílik ki. A névsor alatt maradt még egy sornyi hely. Az esti számot majd oda írod. | Nincs. A győzelemről az esti elszámolás dönt. |
+
+## 4. A játék állapota
+
+| Érték | Alapérték a foglalkozások előtt | Szabály |
+|---|---:|---|
+| Élelem | 10 adag | Egész szám, minimum 0. Egy élő embernek este egy adag kell. |
+| Gyógyszer | 2 adag | Egész szám, minimum 0. Egy kezelés egy adagot fogyaszt. |
+| Felszerelés | 2 egység | Egész szám, minimum 0. Ha induláskor van felszerelés, egy sikeres pécsi út egy egységet használ el. Ez +2 élelmet vagy +1 gyógyszert, illetve felszerelést tesz hozzá a választott cél hozamához. |
+| Morál | 55 | 0–100. Ha a helyi beszerzés kezdetén 40 alatti, a csoport három adaggal tér vissza az öt helyett. A menü az aktuális hozamot mutatja. |
+| Veszély | 10 | 0–100. Minden pécsi út 18-cal emeli. Más művelet nem módosítja. Öt ilyen út eléri a 100-at. |
+| Csoport | 4 fő | A létszám a pozitív életerejű tagok száma. Tagot nem törlünk a névsorból. |
+| Egyéni életerő | 80 fejenként | 0–100. A 0 végleges kiesés. Kezelni az 1–99 közötti életerejű tagokat lehet. |
+
+A változásokat a modell saját metódusai végzik. Minden kijelzett változás a határok alkalmazása utáni tényleges értékből készül. Egy adag megmaradt élelemnél például a harmadik nap üzenete „Élelem: 1 → 0 adag”.
+
+## 5. Egy nap lejátszása
+
+1. Reggel a program kiírja a nap címét és jelenetét, alkalmazza az esetleges hatást, majd megmutatja a készleteket, a tagok állapotát és az esti ételigényt.
+2. A játékos választ egy reggeli akciót. Az eredményről rövid visszajelzést kap. Azonnali vereségnél a játék lezárul.
+3. A kijelölt napokon most következik egy véletlen esemény. Az esemény és a hatása még a délutáni döntés előtt látszik. Az azonnali vereséget itt is ellenőrizni kell.
+4. A játékos délután, majd este is választ egy akciót. Minden választás előtt látszik a napszak, a készlet, az esti ételigény és a veszély. Az akció után ismét azonnal ellenőrizni kell a vereséget.
+5. Este minden élő emberre egy adag étel fogy. Ha kevés az étel, a csoport egyenlően osztozik. A hiányzó adagok mindegyike **5 életerő veszteséget jelent minden élő tagnak**. Például négy ember és két adag étel esetén a készlet 0 lesz, és fejenként 10 életerő fogy. Minden este 3-mal csökken a morál a fáradtság miatt.
+6. Az esti elszámolás végével a befejezett napok száma eggyel nő. Ha mindenki kiesett, vereség következik. Ha ez a tizedik lezárt nap és van túlélő, győzelem következik. Egyébként kezdődik az új nap. A tizedik esti akció után, de az elszámolás előtt bekövetkező elfogás így 9 befejezett napot ér.
+
+### A négy akció
+
+| Választás | Hatás | Példa a visszajelzésre |
+|---|---|---|
+| 1. Pihenés | Morál +8, legfeljebb 100. | „Végre jut idő egy forró teára. Morál: 35 → 43.” |
+| 2. Helyi beszerzés | Választható: 5 élelem (40 alatti morálnál 3), 1 gyógyszer vagy 1 felszerelés. | „A kosárban öt adag élelem van. Élelem: 2 → 7. Ma este 4 adag kell.” |
+| 3. Pécsi beszerzőút | Egy kiválasztott erőforrás érkezik. Felszerelés nélkül 6 élelem, 2 gyógyszer vagy 2 felszerelés a hozam. Meglévő felszerelésből 1-et felhasználva 8 élelem, 3 gyógyszer vagy 3 felszerelés érkezik. A felszerelést célzó út nettó nyeresége mindkét esetben 2. A költséget, a várható hozamot és a +18 veszélyt előre ki kell írni. Ha a veszély eléri a 100-at, az út elfogással végződik, hozam és felszerelésfogyás nélkül. | „Egy felszerelést elhasználtatok. Hoztatok 3 gyógyszert. Veszély: 28 → 46.” |
+| 4. Beteg vagy sérült társ ellátása | A program életerő szerint növekvően, egyezésnél az eredeti névsor szerint listázza a kezelhető tagokat. A játékos választ. Egy gyógyszerért +25 életerő, legfeljebb 100. | „Feri: 60 → 85 életerő. Gyógyszer: 2 → 1 adag.” |
+
+Hibás menüszám, visszalépés a tagválasztásból, alkalmas beteg hiánya vagy gyógyszerhiány esetén **ugyanaz a napszak** marad. A program nem alkalmaz újra jelenetet vagy eseményt. Nulla gyógyszernél a modell saját `NincsGyogyszerException` kivételt dob, mielőtt bármit megváltoztatna. A konzol közli a hibát és új választást kér.
+
+## 6. Véletlen események
+
+A 2., 4., 6. és 8. napon, a reggeli akció után egy esemény történik. Új játéknál keverjünk össze két kedvező és két kedvezőtlen jelölést. Az esemény napján a soron következő jelöléshez illő, még fel nem használt és **az akkori állapoton ténylegesen változtató** események közül sorsoljunk egyet. Így a napi szöveg rövid, a meglepetésre pedig még két döntéssel lehet reagálni. A történettábla ettől függetlenül, mindig ugyanabban a sorrendben fut.
+
+| Jelleg | Cím | A játékosnak megjelenő szöveg | Hatás és feltétel |
+|---|---|---|---|
+| Kedvező | Ráncos almák | Egy asszony szatyor almát hagy az asztalon. „A foltosakat egyétek először.” | Élelem +2. |
+| Kedvező | A kabátbélés | Kabátfoltozás közben egy bontatlan gyógyszeres tasak kerül elő a bélésből. A felirat még olvasható. | Gyógyszer +1. |
+| Kedvező | A lámpa | Valaki addig igazgatja a lámpa érintkezőjét, amíg kigyullad. Most először a füzet apró betűit is el lehet olvasni. | Felszerelés +1. |
+| Kedvező | A hiányzó strófa | A dal eddig a második sornál mindig elakadt. Ma végre eszébe jut valakinek a folytatás. | Morál +5. Csak 100 alatti morálnál. |
+| Kedvezőtlen | Láz | [Név] délben félretolja a bögréjét. Mire valaki a homlokához ér, már a pokrócot is magára húzta. | Egy egyenletesen sorsolt élő tag életereje −10. A szövegbe az érintett neve kerül. |
+| Kedvezőtlen | A zsák szája | Kicsúszik a zsák madzagja. Mire megfogjátok, egy marék dara már a sárban van. | Élelem −1. Csak meglévő készletnél. |
+| Kedvezőtlen | Repedt fazék | A fazék alján hajszálrepedés fut végig. Akkor látni igazán, amikor az alján gyöngyözni kezd a víz. | Felszerelés −1. Csak meglévő készletnél. |
+| Kedvezőtlen | Rossz álom | A reggeli után a megkezdett mondatok újra meg újra félbeszakadnak. Az éjszaka még ott ül az asztalnál. | Morál −5. Csak pozitív morálnál. |
+
+Az első változat beállításaival minden eseménynapon van sorsolható jelölt. A két kedvezőtlen sorsoláshoz a Láz és a Rossz álom is rendelkezésre állhat: a 8. napig pusztán az esti és a rögzített levonások sem merítik ki a kezdő morált. A sorsoláshoz a vezérlő kívülről kapjon egy `Random` példányt, hogy a tesztekben rögzített maggal megismételhető legyen egy menet.
+
+## 7. Ranglista és adatmegőrzés
+
+Minden lezárt győzelem és vereség egy sor a helyi **`data/ranglista.tsv`** UTF-8 fájlban. A fájl első sora az alábbi fejléc, az elválasztó tabulátor. Az itt látható második sor egy lehetséges bejegyzés.
+
+```tsv
+eredmeny	befejezett_napok	eletben_maradt	elelem	gyogyszer	felszereles
+GYOZELEM	10	3	5	1	2
+```
+
+- A program első indulásakor hiányzó fájl üres ranglistát jelent. A mappát és a fejlécet az első eredmény rögzítésekor kell létrehozni. Az útvonal a projekt gyökeréből indítva azonos az IntelliJ-ben és a parancssorban.
+- A főmenü Ranglista pontja fájlból olvas. A lista minden eredményt megőriz, a képernyőn az első tíz hely látszik. A most befejezett menet saját eredménye külön mindig látható.
+- Rendezés: győzelmek előre, azon belül és a vereségeknél is több befejezett nap előre, majd több életben maradt tag előre. Teljes egyezéskor a fájlbeli sorrend marad. Az élelmet, a gyógyszert és a felszerelést külön oszlopban mutatjuk.
+- A hibás adatsort olvasáskor a program átugorja és rövid figyelmeztetést ad. Az eredeti fájl olvasáskor érintetlen marad. Ha a mentés sikertelen, az eredményt a képernyőn meg kell mutatni és a hibát jelezni kell. A kész eredményt csak egyszer, a játék lezárásakor kell menteni.
+- A ranglista kész játékok eredményeit tárolja. Folyamatban lévő játékállás mentése kívül esik az első kiadás terjedelmén.
+
+## 8. Java-felépítés és a Strategy minta
+
+**Környezetjavaslat:** JDK 17, IntelliJ IDEA, Maven, JUnit 5. A játék futásához a Java standard könyvtára elegendő. Maven szabványos elrendezés: `src/main/java`, `src/test/java`. Magyar felületi szöveg, ékezet nélküli magyar saját azonosítók, típusonként külön fájl. A projekt megnyitható a gyökérben lévő `pom.xml` alapján. A beadandó README-je rögzítse a ténylegesen kipróbált fordítási, tesztelési és indítási parancsokat.
+
+| Csomag | Típusok | Felelősség |
+|---|---|---|
+| `hu.mecsek` | `Main` | Összeállítja az alkalmazást és elindítja a főmenüt. |
+| `hu.mecsek.modell` | `JatekAllapot`, `Csoporttag`, `Eredmeny` | Készletek, határok, névsor, kezelés, esti fogyasztás és lezárt eredmény. Privát mezők, érvényes kezdőállapot, ellenőrzött módosító műveletek. |
+| `hu.mecsek.modell` | `NincsGyogyszerException` | A gyógyszer nélküli kezelés szabálysértése, a konzoltól függetlenül. |
+| `hu.mecsek.jatek` | `JatekVezerlo`, `Napszak` | Sorrend, akciók, napváltás, győzelem és vereség. A vezérlő nem olvas billentyűzetről és nem ír a ranglistafájlba. |
+| `hu.mecsek.jatek` | `BeszerzesiStrategia`, `HelyiBeszerzes`, `PecsiBeszerzout` | Absztrakt ős és két konkrét beszerzési szabály. |
+| `hu.mecsek.jatek` | `NapiJelenet`, `VeletlenEsemeny`, `Esemenyek` | A jelenet egyszerű adatrekord, a véletlen esemény felsorolás. Az `Esemenyek` tartalmazza a tíz bejegyzést és kezeli a menetenkénti sorsolást. |
+| `hu.mecsek.tarolas` | `RanglistaTarolo` | UTF-8 TSV olvasása és írása, fájlhibák továbbadása. A fájl elérési útját konstruktorban kapja, így ideiglenes fájllal is tesztelhető. |
+| `hu.mecsek.felulet` | `KonzolMenu` | Főmenü, bevezető, megjelenítés, bevitel ellenőrzése és eredményközlés. |
+
+**A minta szerepe.** A vezérlőnek ugyanaz a feladata mindkét beszerzéskor: végeztesse el a játékos által választott utánpótlást. A `BeszerzesiStrategia` absztrakt művelete például `beszerez(JatekAllapot allapot, Eroforras cel)`. Ezt mindkét konkrét típus felülírja. A vezérlő a kiválasztott példányt az ős típusán keresztül hívja meg. A helyi hozam a moráltól, a pécsi a kiválasztott erőforrástól, a felszereléstől és a veszélytől függ. A pihenés és a gyógyítás egyszerű modellművelet. Ezt a konkrét indoklást vigyük át a végső README-be.
+
+### Az UML magja
+
+Az ábra az induló szerkezetet adja. A beadott UML a tényleges forráskód szerint frissítendő, tagszintű láthatóságokkal és a végleges metódusokkal.
+
+```mermaid
+classDiagram
+    class JatekAllapot {
+        -int elelem
+        -int moral
+        -List~Csoporttag~ tagok
+        +kezel(Csoporttag tag)
+        +estiElszamolas()
+    }
+    class Csoporttag {
+        -String nev
+        -int eletero
+        +eletbenVan() boolean
+    }
+    class BeszerzesiStrategia {
+        <<abstract>>
+        +beszerez(JatekAllapot allapot, Eroforras cel)*
+    }
+    JatekAllapot "1" *-- "4" Csoporttag
+    BeszerzesiStrategia <|-- HelyiBeszerzes
+    BeszerzesiStrategia <|-- PecsiBeszerzout
+    JatekVezerlo --> JatekAllapot
+    JatekVezerlo ..> BeszerzesiStrategia
+    JatekVezerlo --> Esemenyek
+    Esemenyek "1" *-- "10" NapiJelenet
+    KonzolMenu --> JatekVezerlo
+    KonzolMenu --> RanglistaTarolo
+    RanglistaTarolo ..> Eredmeny
+```
+
+## 9. Felhasználói történetek és ellenőrzés
+
+| Játékosként szeretném… | Akkor készült el, ha… |
+|---|---|
+| másodszorra átugrani a bevezetőt | a bevezető kérdése jelenik meg először, átugrás után kiválaszthatom a négy foglalkozást, majd megjelenik az első napi jelenet. |
+| tudni, hogy van-e elég étel estére | látom az aktuális adagszámot és az élő tagok szerinti igényt. Négy fő és két adag esetén este mindenki pontosan 10 életerőt veszít. |
+| egy erőforráshoz helyi vagy pécsi beszerzést választani | a vezérlő mindkét konkrét stratégiát ugyanazon absztrakción át futtatja. A helyi útnál 39 és 40 morállal eltérő hozamot kapok. |
+| a legrosszabb állapotú társat ellátni | ő az első a választható tagok listáján. A hibás választás és a gyógyszerhiány megőrzi a napszakot és a készleteket. |
+| egy történetet végigkövetni, menetenként eltérő nehézségekkel | tíz teljes napban tíz reggeli jelenet, négy különböző véletlen esemény és pontosan harminc érvényes akció történik. |
+| látni, mennyit ért el a csoportom | győzelem és vereség is rögzül. Újraindítás után a főmenüből elérhető marad az eredmény és mindhárom készlet végső értéke. |
+
+**Első JUnit-esetek:** az egyéni foglalkozások összeadódó bónuszai és mindhárom cél mindkét beszerzési szabállyal; az ötödik pécsi út elfogást okoz jóváírás nélkül; éhezés és kiesés; sikertelen gyógyítás állapotváltozás nélkül; határértékek (0, 100); csak a három kijelölt reggeli jelenetnek van hatása; véletlen események időzítése és ismétlésmentessége; tizedik esti vereség elsőbbsége a győzelemmel szemben; ideiglenes mappában ranglista létrehozása, visszaolvasása és rendezése. A beadás előtt egy teljes rövid menet idejét is mérjük meg.
+
+**Két lejátszási próba az első beállításokhoz:**
+
+1. Minden reggel helyi élelembeszerzés, délután és este pihenés. Az ötadagos napi hozamból négy adagot elfogyaszt a csoport. A tíz nap során az étel kitart, a veszély 10 marad, és mind a négy férfi életben marad. Ez egy ismételhető győzelmi próba a fejlesztéshez. A játékegyensúly tesztjén külön figyelni kell arra, van-e elég indoka a játékosnak más akciót is választani.
+2. Minden napszakban pécsi út. A veszély értékei sorban 28, 46, 64, 82, majd 100. A második nap délutánján, az ötödik útnál vereséget és egyetlen befejezett napot kell kapnunk.
+
+## 10. Négynapos fejlesztési és beadási terv
+
+| Időpont | Munka | Napi mérföldkő |
+|---|---|---|
+| November 24. | Fejlesztés előtt GitHub- vagy GitLab-tároló megosztása az oktatóval. Issue-k a modellhez, játékmenethez, eseményekhez és ranglistához. Maven-projektváz, csomagok, induló osztálykapcsolatok, első UML és user storyk. | IntelliJ-ből elindul a főmenü. Ezen a napon elegendő a váz. |
+| November 25. | Csoport, három napszak, négy akció, két Strategy, esti elszámolás, gyógyítási kivétel. | Lejátszható egy teljes nap, az alapvető szabályokat tesztek fedik. |
+| November 26. | A tíz jelenet, négy kisorsolt esemény, befejezések, TSV-ranglista, hibakezelés és JUnit-tesztek. | Teljes menet után újraindítva is látszik az eredmény. |
+| November 27. | Próba-végigjátszás, szükséges finomhangolás, README, UML és tesztek ellenőrzése friss klónból. Végleges tag és kiadási jegyzet. | Beadható tároló-URL és címkézett kiadás. A hivatalos határidő november 29. |
+
+**A tárolóban legyen** `main` alapág, elkülönített fejlesztési ágak, érdemi commitok és pull/merge requestek; a README-ben projektcél, készítő, előfeltételek, kipróbált parancsok, mintamenet, követelmények és mintaindoklás. A `docs/` mappába kerüljenek a felhasználói történetek és a megtekinthető, lehetőleg szerkeszthető forrással is leadott UML. A tervezési döntéseket és korlátokat röviden dokumentálni kell. Legyen licenc az oktató útmutatása szerint, ennek hiányában a hallgató választásával. A `.gitignore` zárja ki az IDE-fájlokat, a buildkimenetet, a helyi ranglistát és a titkokat. A leadás része a végső tag (például `v1.0.0`) és a funkciókat, ismert korlátokat összegző release note.
+
+**A terv alapja:** a feladatkiírás (`Prog2Homework_project_assignment.pdf`), a mintákról szóló tananyag (`tervezesi_mintak.pptx`) és a közösen egyeztetett játékmenet.
