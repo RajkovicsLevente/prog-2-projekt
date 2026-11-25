@@ -4,12 +4,19 @@ import hu.mecsek.jatek.BeszerzesiStrategia;
 import hu.mecsek.jatek.HelyiBeszerzes;
 import hu.mecsek.jatek.JatekVezerlo;
 import hu.mecsek.jatek.PecsiBeszerzout;
+import hu.mecsek.jatek.Napszak;
 import hu.mecsek.modell.Csoporttag;
+import hu.mecsek.modell.Eredmeny;
+import hu.mecsek.modell.NincsGyogyszerException;
+import hu.mecsek.tarolas.RanglistaTarolo;
 import hu.mecsek.modell.Eroforras;
 import hu.mecsek.modell.Foglalkozas;
 import hu.mecsek.modell.JatekAllapot;
 
+import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.file.Path;
+import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -33,7 +40,14 @@ public final class KonzolMenu {
     private final Scanner bemenet;
     private final PrintStream kimenet;
 
+    private final RanglistaTarolo tarolo;
+
     public KonzolMenu(Scanner bemenet, PrintStream kimenet) {
+        this(bemenet, kimenet, new RanglistaTarolo(Path.of("data", "ranglista.tsv")));
+    }
+
+    public KonzolMenu(Scanner bemenet, PrintStream kimenet, RanglistaTarolo tarolo) {
+        this.tarolo = tarolo;
         this.bemenet = bemenet;
         this.kimenet = kimenet;
     }
@@ -49,10 +63,7 @@ public final class KonzolMenu {
                       [0] Kilépés""".indent(2));
             switch (valasztas(0, 3)) {
                 case 1 -> ujJatek();
-                case 2 -> {
-                    szakasz("Ranglista");
-                    kimenet.println("  A próbakör eredményét még nem rögzíti a játék.");
-                }
+                case 2 -> ranglistatMutat();
                 case 3 -> szabalyokatMutat();
                 default -> { return; }
             }
@@ -81,7 +92,8 @@ public final class KonzolMenu {
                             A gyógyszer egy társon segít, a pihenés
                             az egész csoport morálját javítja.
 
-                  A próbakör az első reggeli beszerzésig tart.""".indent(2));
+                  A hiányzó étel adagonként 5 életerőbe kerül minden élő
+                  tagnak. Egy gyógyszer legfeljebb 25 életerőt ad vissza.""".indent(2));
     }
 
     private void ujJatek() {
@@ -114,20 +126,47 @@ public final class KonzolMenu {
             return;
         }
         JatekVezerlo jatek = new JatekVezerlo(foglalkozasok);
-        szakasz("1. nap – Reggel – Névsor");
-        kimenet.print("""
-                  Bálint a füzet első lapjára írja: Imre, Feri, Jóska.
-                  A saját nevét majdnem elfelejti. A négy név alá odakerül
-                  az első dátum.""".indent(2));
-        JatekAllapot allapot = jatek.allapot();
-        szakasz("Reggeli állapot");
-        kimenet.printf("  %-10s %-12s %s%n", "Név", "Foglalkozás", "Életerő");
+        while (!jatek.vege()) {
+            String cim = jatek.nap() + ". nap – " + jatek.napszak().nev();
+            if (jatek.napszak() == Napszak.REGGEL) {
+                szakasz(cim + " – " + jatek.jelenet().cim());
+                beszamolotMutat(jatek.jelenet().szoveg());
+                if (!jatek.reggeliHatas().isEmpty()) kimenet.println("  " + jatek.reggeliHatas());
+                nevsor(jatek.allapot());
+            } else {
+                szakasz(cim);
+            }
+            keszletetMutat(jatek.allapot());
+            List<Csoporttag> elok = jatek.allapot().tagok().stream().filter(Csoporttag::eletbenVan).toList();
+            String valasz = akciotValaszt(jatek);
+            if (valasz == null) return;
+            beszamolotMutat(valasz);
+            for (Csoporttag tag : elok) {
+                if (!tag.eletbenVan()) kimenet.println("  " + tag.nev() + " kiesett a csoportból.");
+            }
+        }
+        befejezes(jatek);
+    }
+
+    private void nevsor(JatekAllapot allapot) {
+        kimenet.printf("%n  %-10s %-12s %s%n", "Név", "Foglalkozás", "Életerő");
         for (Csoporttag tag : allapot.tagok()) {
-            kimenet.printf("  %-10s %-12s %d/100%n", tag.nev(), tag.foglalkozas().nev(), tag.eletero());
+            String allapota = tag.eletbenVan() ? tag.eletero() + "/100" : "kiesett";
+            kimenet.printf("  %-10s %-12s %s%n", tag.nev(), tag.foglalkozas().nev(), allapota);
         }
         kimenet.println();
-        keszletetMutat(allapot);
-        beszerzestValaszt(jatek);
+    }
+
+    private void beszamolotMutat(String szoveg) {
+        for (String sor : szoveg.split("\n")) {
+            while (sor.length() > 64) {
+                int szokoz = sor.lastIndexOf(' ', 64);
+                if (szokoz < 1) break;
+                kimenet.println("  " + sor.substring(0, szokoz));
+                sor = sor.substring(szokoz + 1);
+            }
+            kimenet.println("  " + sor);
+        }
     }
 
     private List<Foglalkozas> foglalkozasokatValaszt() {
@@ -154,35 +193,97 @@ public final class KonzolMenu {
         return valasztott;
     }
 
-    private void beszerzestValaszt(JatekVezerlo jatek) {
-        BeszerzesiStrategia helyi = new HelyiBeszerzes();
-        BeszerzesiStrategia pecsi = new PecsiBeszerzout();
-        Eroforras[] celok = Eroforras.values();
+    private String akciotValaszt(JatekVezerlo jatek) {
         while (true) {
-            szakasz("Mire van szüksége a csoportnak?");
-            for (int i = 0; i < celok.length; i++) {
-                kimenet.printf("  [%d] %s%n", i + 1, celok[i].nev());
+            kimenet.println("""
+                      [1] Pihenés (+8 morál)     [2] Helyi beszerzés
+                      [3] Pécsi beszerzőút       [4] Társ ellátása
+                      [0] Menet félbehagyása""");
+            int valasz = valasztas(0, 4);
+            switch (valasz) {
+                case -1 -> { return null; }
+                case 0 -> {
+                    kimenet.println("  Félbehagyod a menetet? [1] Igen, kilépek  [2] Folytatom");
+                    if (valasztas(1, 2) != 2) return null;
+                }
+                case 1 -> { return jatek.pihen(); }
+                case 2, 3 -> {
+                    BeszerzesiStrategia ut = valasz == 2 ? new HelyiBeszerzes() : new PecsiBeszerzout();
+                    Eroforras[] celok = Eroforras.values();
+                    szakasz("Mire van szüksége a csoportnak?");
+                    for (int i = 0; i < celok.length; i++) {
+                        ajanlatotMutat(i + 1, celok[i].nev() + " – " + ut.ajanlat(jatek.allapot(), celok[i]));
+                    }
+                    kimenet.println("  [0] Vissza az akciókhoz");
+                    int cel = valasztas(0, celok.length);
+                    if (cel == -1) return null;
+                    if (cel > 0) return jatek.beszerzes(ut, celok[cel - 1]);
+                }
+                case 4 -> {
+                    List<Csoporttag> betegek = jatek.allapot().kezelhetoTagok();
+                    if (betegek.isEmpty()) {
+                        kimenet.println("  Most senki sem szorul ellátásra.");
+                        continue;
+                    }
+                    szakasz("Kit szeretnél ellátni?");
+                    for (int i = 0; i < betegek.size(); i++) {
+                        Csoporttag tag = betegek.get(i);
+                        kimenet.printf("  [%d] %s – %d/100 életerő%n", i + 1, tag.nev(), tag.eletero());
+                    }
+                    kimenet.println("  [0] Vissza az akciókhoz");
+                    int beteg = valasztas(0, betegek.size());
+                    if (beteg == -1) return null;
+                    if (beteg == 0) continue;
+                    try {
+                        return jatek.kezel(betegek.get(beteg - 1));
+                    } catch (NincsGyogyszerException hiany) {
+                        kimenet.println("  " + hiany.getMessage());
+                    }
+                }
             }
-            int celSzama = valasztas(1, celok.length);
-            if (celSzama == -1) return;
-            Eroforras cel = celok[celSzama - 1];
+        }
+    }
 
-            szakasz("Beszerzés • " + cel.nev());
-            ajanlatotMutat(2, helyi.ajanlat(jatek.allapot(), cel));
-            kimenet.println();
-            ajanlatotMutat(3, pecsi.ajanlat(jatek.allapot(), cel));
-            kimenet.println("  [1] Másik erőforrást választok");
-            int ut = valasztas(1, 3);
-            if (ut == -1) return;
-            if (ut == 1) continue;
+    private void befejezes(JatekVezerlo jatek) {
+        Eredmeny e = jatek.eredmeny();
+        szakasz(e.gyozelem() ? "Győzelem" : "Vereség");
+        if (e.gyozelem()) {
+            beszamolotMutat("A tizedik estét " + e.elok() + " ember érte meg. Beírod a számot. Alatta ott vannak a nevek.");
+            kimenet.println("  " + jatek.allapot().tagok().stream().filter(Csoporttag::eletbenVan)
+                    .map(Csoporttag::nev).collect(Collectors.joining(", ")));
+        } else if (e.elok() == 0) {
+            beszamolotMutat("A ceruza a füzet gerincében marad. Az esti bejegyzést már senki sem írja meg.");
+        } else {
+            beszamolotMutat("A füzet az asztalon marad. A csoportot elfogták.");
+        }
+        kimenet.printf("  Lezárt napok: %d | Életben: %d | Élelem: %d | Gyógyszer: %d | Felszerelés: %d%n",
+                e.befejezettNapok(), e.elok(), e.elelem(), e.gyogyszer(), e.felszereles());
+        try {
+            tarolo.ment(e);
+        } catch (IOException hiba) {
+            kimenet.println("  Az eredmény mentése sikertelen: " + hiba.getMessage());
+        }
+        ranglistatMutat();
+    }
 
-            szakasz("A beszerzés eredménye");
-            kimenet.println("  " + jatek.beszerzes(ut == 2 ? helyi : pecsi, cel));
-            kimenet.println();
-            keszletetMutat(jatek.allapot());
-            kimenet.println();
-            kimenet.println("  Itt ér véget az első reggeli próbakör.");
-            return;
+    private void ranglistatMutat() {
+        szakasz("Ranglista");
+        try {
+            var lista = tarolo.olvas();
+            if (lista.hibasSorok() > 0) kimenet.println("  Kihagyott hibás sorok: " + lista.hibasSorok());
+            if (lista.sorok().isEmpty()) {
+                kimenet.println("  Még nincs rögzített eredmény.");
+                return;
+            }
+            kimenet.println("  Hely  Eredmény  Nap  Élők  Élelem  Gyógyszer  Felszerelés");
+            for (int i = 0; i < Math.min(10, lista.sorok().size()); i++) {
+                Eredmeny e = lista.sorok().get(i);
+                kimenet.printf("  %4d  %-8s  %2d  %4d  %6d  %9d  %11d%n", i + 1,
+                        e.gyozelem() ? "Győzelem" : "Vereség", e.befejezettNapok(), e.elok(),
+                        e.elelem(), e.gyogyszer(), e.felszereles());
+            }
+        } catch (IOException hiba) {
+            kimenet.println("  A ranglista olvasása sikertelen: " + hiba.getMessage());
         }
     }
 
