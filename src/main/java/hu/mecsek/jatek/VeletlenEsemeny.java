@@ -39,11 +39,11 @@ enum VeletlenEsemeny {
 
     boolean alkalmazhato(JatekAllapot a) {
         return switch (this) {
-            case DAL -> a.moral() < 100;
-            case ALOM -> a.moral() > 0;
+            case DAL -> a.atlagMoral() < 100;
+            case ALOM -> a.atlagMoral() > 0;
             case ZSAK -> a.elelem() > 0;
             case FAZEK -> a.felszereles() > 0;
-            case LAZ -> a.eloTagokSzama() > 0;
+            case LAZ -> a.csapatLetszama() > 0;
             default -> true;
         };
     }
@@ -59,7 +59,7 @@ enum VeletlenEsemeny {
             case ZSAK -> a.elelmetLevon(1);
             case FAZEK -> { a.felszerelestFelhasznal(); yield "Felszerelés −1."; }
             case LAZ -> {
-                List<Csoporttag> elok = a.tagok().stream().filter(Csoporttag::eletbenVan).toList();
+                List<Csoporttag> elok = a.tagok().stream().filter(Csoporttag::csapatbanVan).toList();
                 Csoporttag beteg = elok.get(veletlen.nextInt(elok.size()));
                 tortenet = szoveg.replace("[Név]", beteg.nev());
                 yield a.laz(beteg);

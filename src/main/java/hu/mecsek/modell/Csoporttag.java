@@ -4,6 +4,21 @@ public final class Csoporttag {
     private final String nev;
     private final Foglalkozas foglalkozas;
     private int eletero;
+    private int moral = 55;
+    private int serultNapok;
+
+    public int moral() { return moral; }
+    public int serultNapok() { return serultNapok; }
+    public boolean csapatbanVan() { return eletbenVan() && moral > 0; }
+
+    void moraltModosit(int valtozas) {
+        if (csapatbanVan()) moral = Math.max(0, Math.min(100, moral + valtozas));
+    }
+
+    int estiMoralBuntetes() {
+        serultNapok = eletero < 100 ? serultNapok + 1 : 0;
+        return 2 * serultNapok;
+    }
 
     public Csoporttag(String nev, int eletero, Foglalkozas foglalkozas) {
         if (nev == null || nev.isBlank()) {
@@ -25,8 +40,9 @@ public final class Csoporttag {
     public Foglalkozas foglalkozas() { return foglalkozas; }
 
     void eleterotModosit(int valtozas) {
-        if (eletbenVan()) {
+        if (csapatbanVan()) {
             eletero = Math.max(0, Math.min(100, eletero + valtozas));
+            if (eletero == 100) serultNapok = 0;
         }
     }
 

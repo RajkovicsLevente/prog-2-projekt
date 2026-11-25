@@ -20,6 +20,9 @@ import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.util.Random;
+import java.util.HashSet;
+import java.util.Set;
 
 public final class KonzolMenu {
     private static final String VONAL = "-".repeat(60);
@@ -41,12 +44,18 @@ public final class KonzolMenu {
     private final PrintStream kimenet;
 
     private final RanglistaTarolo tarolo;
+    private final Random veletlen;
 
     public KonzolMenu(Scanner bemenet, PrintStream kimenet) {
         this(bemenet, kimenet, new RanglistaTarolo(Path.of("data", "ranglista.tsv")));
     }
 
     public KonzolMenu(Scanner bemenet, PrintStream kimenet, RanglistaTarolo tarolo) {
+        this(bemenet, kimenet, tarolo, new Random());
+    }
+
+    KonzolMenu(Scanner bemenet, PrintStream kimenet, RanglistaTarolo tarolo, Random veletlen) {
+        this.veletlen = veletlen;
         this.tarolo = tarolo;
         this.bemenet = bemenet;
         this.kimenet = kimenet;
@@ -92,8 +101,15 @@ public final class KonzolMenu {
                             A gyógyszer egy társon segít, a pihenés
                             az egész csoport morálját javítja.
 
-                  A hiányzó étel adagonként 5 életerőbe kerül minden élő
-                  tagnak. Egy gyógyszer legfeljebb 25 életerőt ad vissza.""".indent(2));
+                  Vacsora   Fejenként egy adag kell. Egy második adag +18 morált ad.
+                            Hiányzó adagonként minden tag 5 életerőt veszít.
+                            100 alatti életerővel minden egymást követő este
+                            2-vel nő a morállevonás. Teljes gyógyuláskor újraindul
+                            a számláló. Nulla morálnál a társ távozik (+25 veszély).
+
+                  Veszély   Reggelente −3. A rádió −4, −8, −12 vagy −16 pontot ad.
+                            A városi úton az erőforrás kiválasztása előtt látod
+                            a kockázatokat és a pletyka esélyét.""".indent(2));
     }
 
     private void ujJatek() {
@@ -125,20 +141,20 @@ public final class KonzolMenu {
         if (foglalkozasok.size() != JatekAllapot.NEVSOR.size()) {
             return;
         }
-        JatekVezerlo jatek = new JatekVezerlo(foglalkozasok);
+        JatekVezerlo jatek = new JatekVezerlo(foglalkozasok, veletlen);
         while (!jatek.vege()) {
             String cim = jatek.nap() + ". nap – " + jatek.napszak().nev();
             if (jatek.napszak() == Napszak.REGGEL) {
                 szakasz(cim + " – " + jatek.jelenet().cim());
                 beszamolotMutat(jatek.jelenet().szoveg());
-                if (!jatek.reggeliHatas().isEmpty()) kimenet.println("  " + jatek.reggeliHatas());
+                if (!jatek.reggeliHatas().isEmpty()) beszamolotMutat(jatek.reggeliHatas());
                 nevsor(jatek.allapot());
             } else {
                 szakasz(cim);
             }
             keszletetMutat(jatek.allapot());
             List<Csoporttag> elok = jatek.allapot().tagok().stream().filter(Csoporttag::eletbenVan).toList();
-            String valasz = akciotValaszt(jatek);
+            String valasz = jatek.napszak() == Napszak.VACSORA ? vacsoratValaszt(jatek) : akciotValaszt(jatek);
             if (valasz == null) return;
             beszamolotMutat(valasz);
             for (Csoporttag tag : elok) {
@@ -149,10 +165,10 @@ public final class KonzolMenu {
     }
 
     private void nevsor(JatekAllapot allapot) {
-        kimenet.printf("%n  %-10s %-12s %s%n", "Név", "Foglalkozás", "Életerő");
+        kimenet.printf("%n  %-10s %-12s %-14s %-7s %s%n", "Név", "Foglalkozás", "Életerő", "Morál", "Sérült napok");
         for (Csoporttag tag : allapot.tagok()) {
-            String allapota = tag.eletbenVan() ? tag.eletero() + "/100" : "kiesett";
-            kimenet.printf("  %-10s %-12s %s%n", tag.nev(), tag.foglalkozas().nev(), allapota);
+            String allapota = !tag.eletbenVan() ? "meghalt" : tag.csapatbanVan() ? tag.eletero() + "/100" : "távozott";
+            kimenet.printf("  %-10s %-12s %-14s %-7d %d%n", tag.nev(), tag.foglalkozas().nev(), allapota, tag.moral(), tag.serultNapok());
         }
         kimenet.println();
     }
@@ -198,8 +214,9 @@ public final class KonzolMenu {
             kimenet.println("""
                       [1] Pihenés (+8 morál)     [2] Helyi beszerzés
                       [3] Pécsi beszerzőút       [4] Társ ellátása
+                      [5] Rádiós információszerzés (−4, −8, −12 vagy −16 veszély)
                       [0] Menet félbehagyása""");
-            int valasz = valasztas(0, 4);
+            int valasz = valasztas(0, 5);
             switch (valasz) {
                 case -1 -> { return null; }
                 case 0 -> {
@@ -207,6 +224,7 @@ public final class KonzolMenu {
                     if (valasztas(1, 2) != 2) return null;
                 }
                 case 1 -> { return jatek.pihen(); }
+                case 5 -> { return jatek.radiozik(); }
                 case 2, 3 -> {
                     BeszerzesiStrategia ut = valasz == 2 ? new HelyiBeszerzes() : new PecsiBeszerzout();
                     Eroforras[] celok = Eroforras.values();
@@ -244,19 +262,36 @@ public final class KonzolMenu {
         }
     }
 
+    private String vacsoratValaszt(JatekVezerlo jatek) {
+        JatekAllapot allapot = jatek.allapot();
+        Set<Csoporttag> duplaAdag = new HashSet<>();
+        kimenet.println("  (Több élelem fogyasztása esetén pozitív bónuszt kap az egyén morálja.)");
+        for (Csoporttag tag : allapot.tagok()) {
+            if (!tag.csapatbanVan()) continue;
+            int maradek = allapot.kioszthatoPotadag() - duplaAdag.size();
+            kimenet.printf("%n  %s – életerő: %d/100, morál: %d/100. Szabad pótadag: %d.%n",
+                    tag.nev(), tag.eletero(), tag.moral(), maradek);
+            kimenet.println(maradek > 0 ? "  [1] Egy adag   [2] Két adag (+18 morál)" : "  [1] Alapadag (nincs szabad pótadag)");
+            int adag = valasztas(1, maradek > 0 ? 2 : 1);
+            if (adag == -1) return null;
+            if (adag == 2) duplaAdag.add(tag);
+        }
+        return jatek.vacsora(duplaAdag);
+    }
+
     private void befejezes(JatekVezerlo jatek) {
         Eredmeny e = jatek.eredmeny();
         szakasz(e.gyozelem() ? "Győzelem" : "Vereség");
         if (e.gyozelem()) {
             beszamolotMutat("A tizedik estét " + e.elok() + " ember érte meg. Beírod a számot. Alatta ott vannak a nevek.");
-            kimenet.println("  " + jatek.allapot().tagok().stream().filter(Csoporttag::eletbenVan)
+            kimenet.println("  " + jatek.allapot().tagok().stream().filter(Csoporttag::csapatbanVan)
                     .map(Csoporttag::nev).collect(Collectors.joining(", ")));
         } else if (e.elok() == 0) {
-            beszamolotMutat("A ceruza a füzet gerincében marad. Az esti bejegyzést már senki sem írja meg.");
+            beszamolotMutat("Senki sem maradt a csapatban. A füzet következő lapja üresen marad.");
         } else {
             beszamolotMutat("A füzet az asztalon marad. A csoportot elfogták.");
         }
-        kimenet.printf("  Lezárt napok: %d | Életben: %d | Élelem: %d | Gyógyszer: %d | Felszerelés: %d%n",
+        kimenet.printf("  Lezárt napok: %d | Csapatban: %d | Élelem: %d | Gyógyszer: %d | Felszerelés: %d%n",
                 e.befejezettNapok(), e.elok(), e.elelem(), e.gyogyszer(), e.felszereles());
         try {
             tarolo.ment(e);
@@ -275,7 +310,7 @@ public final class KonzolMenu {
                 kimenet.println("  Még nincs rögzített eredmény.");
                 return;
             }
-            kimenet.println("  Hely  Eredmény  Nap  Élők  Élelem  Gyógyszer  Felszerelés");
+            kimenet.println("  Hely  Eredmény  Nap  Csap.  Élelem  Gyógyszer  Felszerelés");
             for (int i = 0; i < Math.min(10, lista.sorok().size()); i++) {
                 Eredmeny e = lista.sorok().get(i);
                 kimenet.printf("  %4d  %-8s  %2d  %4d  %6d  %9d  %11d%n", i + 1,
@@ -292,9 +327,9 @@ public final class KonzolMenu {
     }
 
     private void keszletetMutat(JatekAllapot allapot) {
-        kimenet.printf("  Élelem: %d adag   (estére %d kell)%n", allapot.elelem(), allapot.eloTagokSzama());
+        kimenet.printf("  Élelem: %d adag   (estére %d kell)%n", allapot.elelem(), allapot.csapatLetszama());
         kimenet.printf("  Gyógyszer: %-3d     Felszerelés: %d%n", allapot.gyogyszer(), allapot.felszereles());
-        kimenet.printf("  Morál: %d/100      Veszély: %d/100%n", allapot.moral(), allapot.veszely());
+        kimenet.printf("  Csapatátlag: %d/100 morál      Veszély: %d/100%n", allapot.atlagMoral(), allapot.veszely());
     }
 
     private int valasztas(int minimum, int maximum) {

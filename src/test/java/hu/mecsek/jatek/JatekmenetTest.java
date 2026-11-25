@@ -18,9 +18,9 @@ class JatekmenetTest {
     void hianyzoAdagonkentMindenEloOtEleterotVeszit() {
         JatekAllapot a = new JatekAllapot(szakmak);
         a.elelmetLevon(a.elelem() - 2);
-        a.estiElszamolas();
+        a.estiElszamolas(Set.of());
         assertEquals(0, a.elelem());
-        assertEquals(52, a.moral());
+        assertEquals(53, a.atlagMoral());
         assertTrue(a.tagok().stream().allMatch(t -> t.eletero() == 70));
         Csoporttag feri = a.tagok().get(2);
         for (int i = 0; i < 7; i++) a.laz(feri);
@@ -28,7 +28,7 @@ class JatekmenetTest {
         assertFalse(a.kezelhetoTagok().contains(feri));
         assertThrows(IllegalArgumentException.class, () -> a.kezel(feri));
         assertEquals(2, a.gyogyszer());
-        a.estiElszamolas();
+        a.estiElszamolas(Set.of());
         assertEquals(55, a.tagok().get(0).eletero());
         assertEquals(0, feri.eletero());
     }
@@ -62,7 +62,7 @@ class JatekmenetTest {
                 assertEquals(nap, j.nap());
                 assertEquals(Napszak.REGGEL, j.napszak());
                 assertTrue(reggelek.add(j.jelenet().cim()));
-                assertEquals(nap == 3 || nap == 5 || nap == 7, !j.reggeliHatas().isEmpty());
+                assertTrue(j.reggeliHatas().contains("Reggeli enyhülés"));
                 String reggel = j.beszerzes(new HelyiBeszerzes(), Eroforras.ELELEM);
                 boolean esemenynap = List.of(2, 4, 6, 8).contains(nap);
                 assertEquals(esemenynap, reggel.contains("Esemény – "));
@@ -76,7 +76,9 @@ class JatekmenetTest {
                 assertFalse(j.pihen().contains("Esemény"));
                 assertEquals(Napszak.ESTE, j.napszak());
                 assertFalse(j.vege());
-                assertTrue(j.pihen().contains("Esti étkezés"));
+                j.pihen();
+                assertEquals(Napszak.VACSORA, j.napszak());
+                j.vacsora(Set.of());
             }
             assertEquals(4, cimek.size());
             assertEquals(2, kedvezo);
@@ -100,6 +102,7 @@ class JatekmenetTest {
                 }
             }
             j.pihen();
+            j.vacsora(Set.of());
         }
         assertFalse(j.eredmeny().gyozelem());
         assertEquals(10, j.eredmeny().befejezettNapok());
@@ -112,14 +115,18 @@ class JatekmenetTest {
         a.elelmetLevon(a.elelem() - 1);
         assertEquals("Élelem: 1 → 0 adag.", Esemenyek.jelenet(3).alkalmaz(a));
         a.moraltModosit(42);
-        assertEquals("Morál: 97 → 100.", Esemenyek.jelenet(5).alkalmaz(a));
+        Esemenyek.jelenet(5).alkalmaz(a);
+        assertEquals(100, a.atlagMoral());
         a.moraltModosit(-97);
-        assertEquals("Morál: 3 → 0.", Esemenyek.jelenet(7).alkalmaz(a));
-        a.moraltModosit(39);
+        Esemenyek.jelenet(7).alkalmaz(a);
+        assertEquals(0, a.csapatLetszama());
+        a = new JatekAllapot(szakmak);
+        a.elelmetLevon(a.elelem());
+        a.moraltModosit(-16);
         HelyiBeszerzes helyi = new HelyiBeszerzes();
-        helyi.beszerez(a, Eroforras.ELELEM);
+        helyi.beszerez(a, Eroforras.ELELEM, new Random(1));
         a.moraltModosit(1);
-        helyi.beszerez(a, Eroforras.ELELEM);
+        helyi.beszerez(a, Eroforras.ELELEM, new Random(1));
         assertEquals(8, a.elelem());
     }
 }

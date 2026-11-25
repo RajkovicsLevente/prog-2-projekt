@@ -9,7 +9,7 @@ public record Eredmeny(boolean gyozelem, int befejezettNapok, int elok, int elel
     public Eredmeny {
         if (befejezettNapok < 0 || befejezettNapok > 10 || elok < 0 || elok > 4
                 || elelem < 0 || gyogyszer < 0 || felszereles < 0
-                || gyozelem != (befejezettNapok == 10 && elok > 0)) {
+                || (gyozelem && (befejezettNapok != 10 || elok == 0))) {
             throw new IllegalArgumentException("Érvénytelen végeredmény.");
         }
     }

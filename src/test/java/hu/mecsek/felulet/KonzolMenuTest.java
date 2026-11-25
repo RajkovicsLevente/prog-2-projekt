@@ -11,16 +11,20 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Scanner;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class KonzolMenuTest {
     @TempDir Path mappa;
+    private static final String HAT_VAROSI_UT = "3\n2\n".repeat(3) + "1\n".repeat(4) + "3\n2\n".repeat(3);
     private String menet(String parancsok) {
         var szoveg = new ByteArrayOutputStream();
         try (var bemenet = new Scanner(parancsok);
              var kimenet = new PrintStream(szoveg, true, StandardCharsets.UTF_8)) {
-            new KonzolMenu(bemenet, kimenet, new RanglistaTarolo(mappa.resolve("lista.tsv"))).indit();
+            new KonzolMenu(bemenet, kimenet, new RanglistaTarolo(mappa.resolve("lista.tsv")), new java.util.Random(0) {
+                @Override public int nextInt(int bound) { return bound - 1; }
+            }).indit();
         }
         return szoveg.toString(StandardCharsets.UTF_8);
     }
@@ -48,13 +52,25 @@ class KonzolMenuTest {
     }
 
     @Test
+    void mindenkinekKulonValaszthatoAVacsoraja() {
+        String szoveg = menet("1\n2\n1\n1\n1\n1\n5\n1\n1\n2\n1\n1\n1\n0\n1\n0\n");
+        assertTrue(szoveg.contains("(Több élelem fogyasztása esetén pozitív bónuszt kap az egyén morálja.)"));
+        for (String nev : List.of("Bálint", "Imre", "Feri", "Jóska")) {
+            assertTrue(szoveg.contains(nev + " – életerő: 80/100, morál: 71/100."));
+        }
+        assertTrue(szoveg.contains("Bálint morálja: 71 → 87."));
+        assertTrue(szoveg.contains("Imre morálja: 71 → 69."));
+        assertTrue(szoveg.contains("2. nap – Reggel"));
+    }
+
+    @Test
     void teljesMenetekUtanUjrainditvaIsOlvashatoARanglista() throws Exception {
         String inditas = "1\n2\n1\n1\n1\n1\n";
-        String gyozelem = menet(inditas + "2\n1\n1\n1\n".repeat(10) + "0\n");
+        String gyozelem = menet(inditas + ("2\n1\n1\n1\n" + "1\n".repeat(4)).repeat(10) + "0\n");
         assertTrue(gyozelem.contains("A tizedik estét 4 ember érte meg"));
-        String vereseg = menet(inditas + "3\n1\n".repeat(5) + "0\n");
+        String vereseg = menet(inditas + HAT_VAROSI_UT + "0\n");
         assertTrue(vereseg.contains("A csoportot elfogták"));
-        assertTrue(vereseg.contains("Lezárt napok: 1 | Életben: 4"));
+        assertTrue(vereseg.contains("Lezárt napok: 1 | Csapatban: 4"));
         assertEquals(3, Files.readAllLines(mappa.resolve("lista.tsv")).size());
         String ranglista = menet("2\n0\n");
         assertTrue(ranglista.indexOf("Győzelem") >= 0);
@@ -66,8 +82,8 @@ class KonzolMenuTest {
         Path fajl = mappa.resolve("lista.tsv");
         var tarolo = new RanglistaTarolo(fajl);
         for (int i = 0; i < 10; i++) tarolo.ment(new Eredmeny(true, 10, 4, i, 1, 2));
-        String kijelzo = menet("1\n2\n3\n3\n3\n3\n" + "3\n2\n".repeat(5) + "0\n");
-        assertTrue(kijelzo.contains("Lezárt napok: 1 | Életben: 4"));
+        String kijelzo = menet("1\n2\n3\n3\n3\n3\n" + HAT_VAROSI_UT + "0\n");
+        assertTrue(kijelzo.contains("Lezárt napok: 1 | Csapatban: 4"));
         assertEquals(10, kijelzo.lines().filter(s -> s.strip().matches("[0-9]+\\s+Győzelem.*")).count());
         assertFalse(kijelzo.lines().anyMatch(s -> s.strip().matches("11\\s+Vereség.*")));
         assertEquals(11, tarolo.olvas().sorok().size());
@@ -76,8 +92,8 @@ class KonzolMenuTest {
     @Test
     void menthetetlenFajlnalIsMegjelenikAzEredmeny() throws Exception {
         Files.createDirectory(mappa.resolve("lista.tsv"));
-        String kijelzo = menet("1\n2\n3\n3\n3\n3\n" + "3\n2\n".repeat(5) + "0\n");
-        assertTrue(kijelzo.contains("Lezárt napok: 1 | Életben: 4"));
+        String kijelzo = menet("1\n2\n3\n3\n3\n3\n" + HAT_VAROSI_UT + "0\n");
+        assertTrue(kijelzo.contains("Lezárt napok: 1 | Csapatban: 4"));
         assertTrue(kijelzo.contains("Az eredmény mentése sikertelen"));
     }
 }

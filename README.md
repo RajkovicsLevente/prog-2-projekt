@@ -4,11 +4,13 @@ Magyar nyelvű, konzolos történelmi túlélőjáték Java 17-hez. A játékos 
 
 ## Egy menet
 
-A cél, hogy a tizedik estét legalább egy ember megérje, és a veszély 100 alatt maradjon. Induláskor négy foglalkozást választasz. Az alap 10 élelem, 2 gyógyszer és 2 felszerelés. A pék +3 élelmet, az ápoló +1 gyógyszert, a szerelő +1 felszerelést hoz. A bónuszok összeadódnak.
+A cél, hogy a tizedik estére legalább egy ember a csapatban maradjon, és a veszély 100 alatt maradjon. Induláskor négy foglalkozást választasz. Az alap 10 élelem, 2 gyógyszer és 2 felszerelés. A pék +3 élelmet, az ápoló +1 gyógyszert, a szerelő +1 felszerelést hoz. A bónuszok összeadódnak.
 
-Reggel, délután és este egy-egy akcióra van idő. Pihenéssel 8 morált nyersz. Beszerzésnél kiválaszthatod az erőforrást, és előre látod a hozamot és az út költségét. Egy adag gyógyszer egy élő társ életerejét legfeljebb 25-tel javítja. A beteglistán a legsürgősebb eset áll legfelül.
+Reggel, délután és este egy-egy akcióra van idő. Pihenéssel minden jelen lévő társ 8 morált nyer. Beszerzésnél kiválaszthatod az erőforrást, és előre látod a hozamot és az út költségét. Egy adag gyógyszer egy élő társ életerejét legfeljebb 25-tel javítja. A beteglistán a legsürgősebb eset áll legfelül.
 
-Minden reggel egy füzetbejegyzéssel indul. A 2., 4., 6. és 8. nap reggeli akciója után összesen két kedvező és két kedvezőtlen esemény történik. Este minden élő tagnak egy adag étel kell. Hiányzó adagonként minden élő tag 5 életerőt veszít, és a morál minden este 3-mal csökken. A 0 életerő végleges kiesés.
+Minden reggel egy füzetbejegyzéssel indul. A 2., 4., 6. és 8. nap reggeli akciója után összesen két kedvező és két kedvezőtlen esemény történik. Vacsorához minden jelen lévő társ egy alapadagot igényel. A szabad készletből név szerint adhatsz még egy adagot (+18 egyéni morál). Hiányzó alapadagonként minden jelen lévő tag 5 életerőt veszít. Az első sérülten töltött este 2, a második 4, a harmadik 6 morálpontba kerül, és így tovább. A teljes gyógyulás újraindítja a számlálót. Nulla életerőnél a tag meghal, nulla morálnál végleg elhagyja a csapatot és feladja a társait (+25 veszély).
+
+Minden reggel 3 ponttal csökken a veszély. Az ötödik akció a rádiós információszerzés, amely egy napszakba kerül, és azonos eséllyel 4, 8, 12 vagy 16 pontot von le. Pécsen a felszerelés beszerzése 70% eséllyel +18, 30% eséllyel +36 veszéllyel jár. Élelemért vagy gyógyszerért indulva az alap +18, de 45% eséllyel pletykát hallotok. Ekkor legfeljebb 10 pontot enged az út tényleges veszélynövekedéséből. Az elfogásról az így kapott végső érték dönt.
 
 ## Megnyitás IntelliJ IDEA-ban
 
@@ -26,7 +28,7 @@ mvn package
 java -jar target/mecseki-lathatatlanok-0.1.0-SNAPSHOT.jar
 ```
 
-**Próbamenet:** válaszd az **1. Új játék** pontot, a **2. Tovább a foglalkozásokhoz** lehetőséget, majd sorban a pék, ápoló, szerelő és pék szakmákat. Az első reggelen válaszd a **2. Helyi beszerzés** akciót, majd az **1. élelem** célt. Az élelem 16-ról 21-re nő, a veszély 10 marad. Egy egyszerű győzelmi próba során minden reggel ezt a beszerzést választod, délután és este pedig pihensz. Az ötödik pécsi út elfogással jár. Menet közben a **0** és a megerősítés félbehagyja a játékot.
+**Próbamenet:** válaszd az **1. Új játék** pontot, a **2. Tovább a foglalkozásokhoz** lehetőséget, majd sorban a pék, ápoló, szerelő és pék szakmákat. Az első reggelen válaszd a **2. Helyi beszerzés** akciót, majd az **1. élelem** célt. Az élelem 16-ról 21-re nő, az első reggeli enyhülés után a veszély 7 marad. Egy egyszerű győzelmi próba során minden reggel ezt a beszerzést választod, délután és este pedig pihensz. Esténként ebben a próbában mindenkinek egy adagot adj. Menet közben a **0** és a megerősítés félbehagyja a játékot.
 
 ## Felépítés
 
@@ -34,7 +36,7 @@ A `modell` csomag őrzi a névsort és a készleteket. A `jatek` csomagban a `Ja
 
 ## Ranglista
 
-A lezárt győzelmek és vereségek a munkakönyvtárhoz képest a `data/ranglista.tsv` fájlba kerülnek. Az IntelliJ-ben és a terminálban is a projekt gyökeréből indítsd a játékot, hogy ugyanazt a listát lásd. A ranglista a győzelmekkel kezdődik, majd a teljesített napok és az élő tagok száma dönt. Azonos helyezésnél a korábbi bejegyzés kerül előrébb. A fájl minden eredményt őriz, a menü az első tízet mutatja. A félbehagyott menet kimarad. A játék jelzi a hibás adatsorokat és az írási hibákat.
+A lezárt győzelmek és vereségek a munkakönyvtárhoz képest a `data/ranglista.tsv` fájlba kerülnek. Az IntelliJ-ben és a terminálban is a projekt gyökeréből indítsd a játékot, hogy ugyanazt a listát lásd. A ranglista a győzelmekkel kezdődik, majd a teljesített napok és a csapatban maradt tagok száma dönt. Azonos helyezésnél a korábbi bejegyzés kerül előrébb. A fájl minden eredményt őriz, a menü az első tízet mutatja. A félbehagyott menet kimarad. A játék jelzi a hibás adatsorokat és az írási hibákat.
 
 ## Tervezés
 

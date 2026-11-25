@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.StringJoiner;
+import java.util.Set;
 
 public final class JatekAllapot {
     public static final List<String> NEVSOR = List.of("Bálint", "Imre", "Feri", "Jóska");
@@ -14,7 +15,8 @@ public final class JatekAllapot {
     private int elelem = ALAP_ELELEM;
     private int gyogyszer = ALAP_GYOGYSZER;
     private int felszereles = ALAP_FELSZERELES;
-    private int moral = 55;
+    public static final int DUPLA_ADAG_BONUSZ = 18;
+    public static final int ARULAS_VESZELYE = 25;
     private int veszely = 10;
 
     public JatekAllapot(List<Foglalkozas> foglalkozasok) {
@@ -34,11 +36,13 @@ public final class JatekAllapot {
     public int elelem() { return elelem; }
     public int gyogyszer() { return gyogyszer; }
     public int felszereles() { return felszereles; }
-    public int moral() { return moral; }
+    public int atlagMoral() {
+        return (int) tagok.stream().filter(Csoporttag::csapatbanVan).mapToInt(Csoporttag::moral).average().orElse(0);
+    }
     public int veszely() { return veszely; }
 
-    public long eloTagokSzama() {
-        return tagok.stream().filter(Csoporttag::eletbenVan).count();
+    public long csapatLetszama() {
+        return tagok.stream().filter(Csoporttag::csapatbanVan).count();
     }
 
     public void keszletetNovel(Eroforras cel, int adag) {
@@ -61,7 +65,7 @@ public final class JatekAllapot {
     }
 
     public List<Csoporttag> kezelhetoTagok() {
-        return tagok.stream().filter(t -> t.eletbenVan() && t.eletero() < 100)
+        return tagok.stream().filter(t -> t.csapatbanVan() && t.eletero() < 100)
                 .sorted(Comparator.comparingInt(Csoporttag::eletero)).toList();
     }
 
@@ -78,16 +82,29 @@ public final class JatekAllapot {
     }
 
     public String laz(Csoporttag tag) {
-        if (!tagok.contains(tag) || !tag.eletbenVan()) throw new IllegalArgumentException("Érvénytelen beteg.");
+        if (!tagok.contains(tag) || !tag.csapatbanVan()) throw new IllegalArgumentException("Érvénytelen beteg.");
         int elotte = tag.eletero();
         tag.eleterotModosit(-10);
         return "%s életereje: %d → %d.".formatted(tag.nev(), elotte, tag.eletero());
     }
 
     public String moraltModosit(int mennyiseg) {
-        int elotte = moral;
-        moral = Math.max(0, Math.min(100, moral + mennyiseg));
-        return "Morál: %d → %d.".formatted(elotte, moral);
+        StringJoiner hatas = new StringJoiner("\n");
+        for (Csoporttag tag : tagok) {
+            if (tag.csapatbanVan()) hatas.add(egyeniMoral(tag, mennyiseg));
+        }
+        return hatas.toString();
+    }
+
+    private String egyeniMoral(Csoporttag tag, int valtozas) {
+        int elotte = tag.moral();
+        tag.moraltModosit(valtozas);
+        String sor = "%s morálja: %d → %d.".formatted(tag.nev(), elotte, tag.moral());
+        if (!tag.csapatbanVan()) {
+            sor += " Elhagyta a csapatot és feladta a társait a szovjet katonáknak. "
+                    + veszelytModosit(ARULAS_VESZELYE);
+        }
+        return sor;
     }
 
     public String elelmetLevon(int adag) {
@@ -97,15 +114,23 @@ public final class JatekAllapot {
         return "Élelem: %d → %d adag.".formatted(elotte, elelem);
     }
 
-    public String estiElszamolas() {
-        int igeny = (int) eloTagokSzama();
+    public int kioszthatoPotadag() {
+        return Math.max(0, elelem - (int) csapatLetszama());
+    }
+
+    public String estiElszamolas(Set<Csoporttag> duplaAdag) {
+        if (duplaAdag.size() > kioszthatoPotadag()
+                || !duplaAdag.stream().allMatch(t -> tagok.contains(t) && t.csapatbanVan())) {
+            throw new IllegalArgumentException("A megjelölt pótadagokat nem lehet kiosztani.");
+        }
+        int igeny = (int) csapatLetszama();
         int hiany = Math.max(0, igeny - elelem);
-        String vacsora = elelmetLevon(igeny);
+        String vacsora = elelmetLevon(igeny + duplaAdag.size());
         if (hiany > 0) {
             int veszteseg = 5 * hiany;
             StringJoiner eletero = new StringJoiner(", ");
             for (Csoporttag tag : tagok) {
-                if (tag.eletbenVan()) {
+                if (tag.csapatbanVan()) {
                     int elotte = tag.eletero();
                     tag.eleterotModosit(-veszteseg);
                     eletero.add("%s %d → %d".formatted(tag.nev(), elotte, tag.eletero()));
@@ -113,13 +138,21 @@ public final class JatekAllapot {
             }
             vacsora += " Hiány: %d adag.\nÉleterő: %s.".formatted(hiany, eletero);
         }
-        return vacsora + " " + moraltModosit(-3);
+        StringJoiner beszamolo = new StringJoiner("\n");
+        beszamolo.add(vacsora);
+        for (Csoporttag tag : tagok) {
+            if (!tag.csapatbanVan()) continue;
+            int bonusz = duplaAdag.contains(tag) ? DUPLA_ADAG_BONUSZ : 0;
+            int buntetes = tag.estiMoralBuntetes();
+            beszamolo.add(egyeniMoral(tag, bonusz - buntetes)
+                    + " (Pótadag +" + bonusz + ", sérültség −" + buntetes + ".)");
+        }
+        return beszamolo.toString();
     }
 
-    public void veszelytNovel(int novekedes) {
-        if (novekedes < 0) {
-            throw new IllegalArgumentException("A növekedés nem lehet negatív.");
-        }
-        veszely += Math.min(novekedes, 100 - veszely);
+    public String veszelytModosit(int valtozas) {
+        int elotte = veszely;
+        veszely = Math.max(0, Math.min(100, veszely + valtozas));
+        return "Veszély: %d → %d/100.".formatted(elotte, veszely);
     }
 }

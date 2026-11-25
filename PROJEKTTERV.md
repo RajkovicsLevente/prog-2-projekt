@@ -27,13 +27,13 @@ A bevezetőt követő Enter vagy az átugrás után a négy tag foglalkozásvál
 
 **A Játékszabályok menüpont szövege:**
 
-> Tartsd életben a csoportot tíz napig. Reggel, délután és este egy-egy döntésed van. Minden este egy adag étel kell fejenként. Mindkét útnál a játékos jelöli meg az erőforrást. A pécsi út nagyobb mennyiséget hoz, de növeli a veszélyt. Gyógyszerrel egy embert kezelhetsz. Pihenéssel javíthatsz a morálon. Ha senki nem marad életben vagy a veszély eléri a 100-at, a játék véget ér.
+> Tartsd életben a csoportot tíz napig. Reggel, délután és este egy-egy döntésed van. Minden este egy adag étel kell fejenként. Mindkét útnál a játékos jelöli meg az erőforrást. A pécsi út nagyobb mennyiséget hoz, de növeli a veszélyt. Gyógyszerrel egy embert kezelhetsz. Pihenéssel javíthatsz a morálon. Ha senki nem marad a csapatban vagy a veszély eléri a 100-at, a játék véget ér.
 
 **Befejezések** (a szögletes zárójelek közötti adatot a program helyettesíti):
 
 - Győzelem: „A tizedik estét [N] ember érte meg. Beírod a számot. Alatta ott vannak a nevek.” A következő sorban jelenjen meg az életben maradt tagok neve.
-- Vereség 100-as veszélynél: „A füzet az asztalon marad. A csoportot elfogták.” Az életben maradt emberek tényleges száma kerül az eredménybe.
-- Vereség, ha mindenki meghalt: „A ceruza a füzet gerincében marad. Az esti bejegyzést már senki sem írja meg.”
+- Vereség 100-as veszélynél: „A füzet az asztalon marad. A csoportot elfogták.” A csapatban maradt emberek tényleges száma kerül az eredménybe.
+- Vereség, ha mindenki meghalt vagy távozott: „Senki sem maradt a csapatban. A füzet következő lapja üresen marad.”
 
 A zárómondat után következik az eredmény mentése és a ranglista. Idő előtti, önkéntes kilépéshez külön megerősítés kell. Félbehagyott menethez nem készül eredménysor.
 
@@ -61,9 +61,9 @@ Minden elért napon pontosan egyszer, reggel, az első választás előtt kell k
 | Élelem | 10 adag | Egész szám, minimum 0. Egy élő embernek este egy adag kell. |
 | Gyógyszer | 2 adag | Egész szám, minimum 0. Egy kezelés egy adagot fogyaszt. |
 | Felszerelés | 2 egység | Egész szám, minimum 0. Ha induláskor van felszerelés, egy sikeres pécsi út egy egységet használ el. Ez +2 élelmet vagy +1 gyógyszert, illetve felszerelést tesz hozzá a választott cél hozamához. |
-| Morál | 55 | 0–100. Ha a helyi beszerzés kezdetén 40 alatti, a csoport három adaggal tér vissza az öt helyett. A menü az aktuális hozamot mutatja. |
-| Veszély | 10 | 0–100. Minden pécsi út 18-cal emeli. Más művelet nem módosítja. Öt ilyen út eléri a 100-at. |
-| Csoport | 4 fő | A létszám a pozitív életerejű tagok száma. Tagot nem törlünk a névsorból. |
+| Egyéni morál | 55 fejenként | 0–100. Nulla morálnál a tag végleg távozik, és egyszer +25 veszélyt okoz. Ha a jelen lévő tagok átlagmorálja 40 alatti, a csoport három adaggal tér vissza az öt helyett. A menü az aktuális hozamot mutatja. |
+| Veszély | 10 | 0–100. Minden reggel −3, az elsőt is beleértve. Az út, a pletyka, a rádió és a távozás szabályait lásd lejjebb. |
+| Csoport | 4 fő | A létszám a pozitív életerejű és pozitív morálú tagok száma. Tagot nem törlünk a névsorból. |
 | Egyéni életerő | 80 fejenként | 0–100. A 0 végleges kiesés. Kezelni az 1–99 közötti életerejű tagokat lehet. |
 
 A változásokat a modell saját metódusai végzik. Minden kijelzett változás a határok alkalmazása utáni tényleges értékből készül. Egy adag megmaradt élelemnél például a harmadik nap üzenete „Élelem: 1 → 0 adag”.
@@ -74,17 +74,18 @@ A változásokat a modell saját metódusai végzik. Minden kijelzett változás
 2. A játékos választ egy reggeli akciót. Az eredményről rövid visszajelzést kap. Azonnali vereségnél a játék lezárul.
 3. A kijelölt napokon most következik egy véletlen esemény. Az esemény és a hatása még a délutáni döntés előtt látszik. Az azonnali vereséget itt is ellenőrizni kell.
 4. A játékos délután, majd este is választ egy akciót. Minden választás előtt látszik a napszak, a készlet, az esti ételigény és a veszély. Az akció után ismét azonnal ellenőrizni kell a vereséget.
-5. Este minden élő emberre egy adag étel fogy. Ha kevés az étel, a csoport egyenlően osztozik. A hiányzó adagok mindegyike **5 életerő veszteséget jelent minden élő tagnak**. Például négy ember és két adag étel esetén a készlet 0 lesz, és fejenként 10 életerő fogy. Minden este 3-mal csökken a morál a fáradtság miatt.
-6. Az esti elszámolás végével a befejezett napok száma eggyel nő. Ha mindenki kiesett, vereség következik. Ha ez a tizedik lezárt nap és van túlélő, győzelem következik. Egyébként kezdődik az új nap. A tizedik esti akció után, de az elszámolás előtt bekövetkező elfogás így 9 befejezett napot ér.
+5. Este minden élő emberre egy adag étel fogy. Ha kevés az étel, a csoport egyenlően osztozik. A hiányzó adagok mindegyike **5 életerő veszteséget jelent minden élő tagnak**. Például négy ember és két adag étel esetén a készlet 0 lesz, és fejenként 10 életerő fogy. Az esti akció után név szerint megkérdezzük a csapatban maradt tagok adagját. Dupla adagra csak az alapadagokon felüli szabad étel költhető (+18 egyéni morál). A sérülten befejezett egymást követő napok száma esténként 2-vel szorozva adja az egyéni levonást. Teljes gyógyuláskor a számláló azonnal nullázódik. A vacsora bónuszát és levonását egyszerre kell elszámolni. A nulla morálú tag a névsorban marad, de már nem eszik, nem gyógyítható és nem számít bele a ranglista létszámába.
+6. Az esti elszámolás végével a befejezett napok száma eggyel nő. Ha mindenki kiesett, vereség következik. Ha ez a tizedik lezárt nap, van aktív tag és a veszély 100 alatti, győzelem következik. Egyébként kezdődik az új nap. A tizedik esti akció után, de az elszámolás előtt bekövetkező elfogás így 9 befejezett napot ér.
 
-### A négy akció
+### Az öt akció
 
 | Választás | Hatás | Példa a visszajelzésre |
 |---|---|---|
 | 1. Pihenés | Morál +8, legfeljebb 100. | „Végre jut idő egy forró teára. Morál: 35 → 43.” |
 | 2. Helyi beszerzés | Választható: 5 élelem (40 alatti morálnál 3), 1 gyógyszer vagy 1 felszerelés. | „A kosárban öt adag élelem van. Élelem: 2 → 7. Ma este 4 adag kell.” |
-| 3. Pécsi beszerzőút | Egy kiválasztott erőforrás érkezik. Felszerelés nélkül 6 élelem, 2 gyógyszer vagy 2 felszerelés a hozam. Meglévő felszerelésből 1-et felhasználva 8 élelem, 3 gyógyszer vagy 3 felszerelés érkezik. A felszerelést célzó út nettó nyeresége mindkét esetben 2. A költséget, a várható hozamot és a +18 veszélyt előre ki kell írni. Ha a veszély eléri a 100-at, az út elfogással végződik, hozam és felszerelésfogyás nélkül. | „Egy felszerelést elhasználtatok. Hoztatok 3 gyógyszert. Veszély: 28 → 46.” |
+| 3. Pécsi beszerzőút | Egy kiválasztott erőforrás érkezik. Felszerelés nélkül 6 élelem, 2 gyógyszer vagy 2 felszerelés a hozam. Meglévő felszerelésből 1-et felhasználva 8 élelem, 3 gyógyszer vagy 3 felszerelés érkezik. A felszerelést célzó út nettó nyeresége mindkét esetben 2. Felszerelésnél a +18 veszély helyett 30% eséllyel +36 jár. Élelemnél és gyógyszernél az alap +18, de 45% eséllyel egy pletyka legfeljebb 10 pontot levon az út tényleges (100-nál korlátozott) növekményéből. Az út végső veszélye nem lehet alacsonyabb az indulási értéknél. A költség, az esélyek és a hozam előre látszanak. Ha a veszély eléri a 100-at, az út elfogással végződik, hozam és felszerelésfogyás nélkül. | „Egy felszerelést elhasználtatok. Hoztatok 3 gyógyszert. Veszély: 28 → 46.” |
 | 4. Beteg vagy sérült társ ellátása | A program életerő szerint növekvően, egyezésnél az eredeti névsor szerint listázza a kezelhető tagokat. A játékos választ. Egy gyógyszerért +25 életerő, legfeljebb 100. | „Feri: 60 → 85 életerő. Gyógyszer: 2 → 1 adag.” |
+| 5. Rádiós információszerzés | Egy napszak, egyenlő eséllyel −4, −8, −12 vagy −16 veszély. A veszély minimuma 0. | „Híreket kaptatok a rádión.” |
 
 Hibás menüszám, visszalépés a tagválasztásból, alkalmas beteg hiánya vagy gyógyszerhiány esetén **ugyanaz a napszak** marad. A program nem alkalmaz újra jelenetet vagy eseményt. Nulla gyógyszernél a modell saját `NincsGyogyszerException` kivételt dob, mielőtt bármit megváltoztatna. A konzol közli a hibát és új választást kér.
 
@@ -103,7 +104,7 @@ A 2., 4., 6. és 8. napon, a reggeli akció után egy esemény történik. Új j
 | Kedvezőtlen | Repedt fazék | A fazék alján hajszálrepedés fut végig. Akkor látni igazán, amikor az alján gyöngyözni kezd a víz. | Felszerelés −1. Csak meglévő készletnél. |
 | Kedvezőtlen | Rossz álom | A reggeli után a megkezdett mondatok újra meg újra félbeszakadnak. Az éjszaka még ott ül az asztalnál. | Morál −5. Csak pozitív morálnál. |
 
-Az első változat beállításaival minden eseménynapon van sorsolható jelölt. A két kedvezőtlen sorsoláshoz a Láz és a Rossz álom is rendelkezésre állhat: a 8. napig pusztán az esti és a rögzített levonások sem merítik ki a kezdő morált. A sorsoláshoz a vezérlő kívülről kapjon egy `Random` példányt, hogy a tesztekben rögzített maggal megismételhető legyen egy menet.
+Az első változat beállításaival minden eseménynapon van sorsolható jelölt. A két kedvezőtlen sorsoláshoz a Láz és a Rossz álom is rendelkezésre állhat: a még aktív tagok morálja pozitív. A sorsoláshoz a vezérlő kívülről kapjon egy `Random` példányt, hogy a tesztekben rögzített maggal megismételhető legyen egy menet.
 
 ## 7. Ranglista és adatmegőrzés
 
@@ -135,7 +136,7 @@ GYOZELEM	10	3	5	1	2
 | `hu.mecsek.tarolas` | `RanglistaTarolo` | UTF-8 TSV olvasása és írása, fájlhibák továbbadása. A fájl elérési útját konstruktorban kapja, így ideiglenes fájllal is tesztelhető. |
 | `hu.mecsek.felulet` | `KonzolMenu` | Főmenü, bevezető, megjelenítés, bevitel ellenőrzése és eredményközlés. |
 
-**A minta szerepe.** A vezérlőnek ugyanaz a feladata mindkét beszerzéskor: végeztesse el a játékos által választott utánpótlást. A `BeszerzesiStrategia` absztrakt művelete például `beszerez(JatekAllapot allapot, Eroforras cel)`. Ezt mindkét konkrét típus felülírja. A vezérlő a kiválasztott példányt az ős típusán keresztül hívja meg. A helyi hozam a moráltól, a pécsi a kiválasztott erőforrástól, a felszereléstől és a veszélytől függ. A pihenés és a gyógyítás egyszerű modellművelet. Ezt a konkrét indoklást vigyük át a végső README-be.
+**A minta szerepe.** A vezérlőnek ugyanaz a feladata mindkét beszerzéskor: végeztesse el a játékos által választott utánpótlást. A `BeszerzesiStrategia` absztrakt művelete például `beszerez(JatekAllapot allapot, Eroforras cel, RandomGenerator veletlen)`. Ezt mindkét konkrét típus felülírja. A vezérlő a kiválasztott példányt az ős típusán keresztül hívja meg. A helyi hozam a moráltól, a pécsi a kiválasztott erőforrástól, a felszereléstől és a veszélytől függ. A pihenés és a gyógyítás egyszerű modellművelet. Ezt a konkrét indoklást vigyük át a végső README-be.
 
 ### Az UML magja
 
@@ -145,19 +146,20 @@ Az ábra az induló szerkezetet adja. A beadott UML a tényleges forráskód sze
 classDiagram
     class JatekAllapot {
         -int elelem
-        -int moral
         -List~Csoporttag~ tagok
         +kezel(Csoporttag tag)
-        +estiElszamolas()
+        +estiElszamolas(Set~Csoporttag~ duplaAdag)
     }
     class Csoporttag {
         -String nev
+        -int moral
+        -int serultNapok
         -int eletero
         +eletbenVan() boolean
     }
     class BeszerzesiStrategia {
         <<abstract>>
-        +beszerez(JatekAllapot allapot, Eroforras cel)*
+        +beszerez(JatekAllapot allapot, Eroforras cel, RandomGenerator veletlen)*
     }
     JatekAllapot "1" *-- "4" Csoporttag
     BeszerzesiStrategia <|-- HelyiBeszerzes
@@ -182,19 +184,19 @@ classDiagram
 | egy történetet végigkövetni, menetenként eltérő nehézségekkel | tíz teljes napban tíz reggeli jelenet, négy különböző véletlen esemény és pontosan harminc érvényes akció történik. |
 | látni, mennyit ért el a csoportom | győzelem és vereség is rögzül. Újraindítás után a főmenüből elérhető marad az eredmény és mindhárom készlet végső értéke. |
 
-**Első JUnit-esetek:** az egyéni foglalkozások összeadódó bónuszai és mindhárom cél mindkét beszerzési szabállyal; az ötödik pécsi út elfogást okoz jóváírás nélkül; éhezés és kiesés; sikertelen gyógyítás állapotváltozás nélkül; határértékek (0, 100); csak a három kijelölt reggeli jelenetnek van hatása; véletlen események időzítése és ismétlésmentessége; tizedik esti vereség elsőbbsége a győzelemmel szemben; ideiglenes mappában ranglista létrehozása, visszaolvasása és rendezése. A beadás előtt egy teljes rövid menet idejét is mérjük meg.
+**Első JUnit-esetek:** az egyéni foglalkozások összeadódó bónuszai és mindhárom cél mindkét beszerzési szabállyal; a 100-at elérő út elfogást okoz jóváírás nélkül; éhezés és kiesés; sikertelen gyógyítás állapotváltozás nélkül; határértékek (0, 100); csak a három kijelölt reggeli jelenetnek van hatása; véletlen események időzítése és ismétlésmentessége; tizedik esti vereség elsőbbsége a győzelemmel szemben; ideiglenes mappában ranglista létrehozása, visszaolvasása és rendezése. A beadás előtt egy teljes rövid menet idejét is mérjük meg.
 
 **Két lejátszási próba az első beállításokhoz:**
 
-1. Minden reggel helyi élelembeszerzés, délután és este pihenés. Az ötadagos napi hozamból négy adagot elfogyaszt a csoport. A tíz nap során az étel kitart, a veszély 10 marad, és mind a négy férfi életben marad. Ez egy ismételhető győzelmi próba a fejlesztéshez. A játékegyensúly tesztjén külön figyelni kell arra, van-e elég indoka a játékosnak más akciót is választani.
-2. Minden napszakban pécsi út. A veszély értékei sorban 28, 46, 64, 82, majd 100. A második nap délutánján, az ötödik útnál vereséget és egyetlen befejezett napot kell kapnunk.
+1. Minden reggel helyi élelembeszerzés, délután és este pihenés. Az ötadagos napi hozamból négy adagot elfogyaszt a csoport. A tíz nap során az étel kitart, a veszély 0-ig csökken, és mind a négy férfi életben marad. Ez egy ismételhető győzelmi próba a fejlesztéshez. A játékegyensúly tesztjén külön figyelni kell arra, van-e elég indoka a játékosnak más akciót is választani.
+2. Küldd a csoportot minden napszakban Pécsre, és adj egy-egy adagot esténként. Különleges út és pletyka nélkül az első reggelen 7-ről indulsz, a második nap esti, hatodik útján elérheted a 100-at.
 
 ## 10. Négynapos fejlesztési és beadási terv
 
 | Időpont | Munka | Napi mérföldkő |
 |---|---|---|
 | November 24. | Fejlesztés előtt GitHub- vagy GitLab-tároló megosztása az oktatóval. Issue-k a modellhez, játékmenethez, eseményekhez és ranglistához. Maven-projektváz, csomagok, induló osztálykapcsolatok, első UML és user storyk. | IntelliJ-ből elindul a főmenü. Ezen a napon elegendő a váz. |
-| November 25. | Csoport, három napszak, négy akció, két Strategy, esti elszámolás, gyógyítási kivétel. | Lejátszható egy teljes nap, az alapvető szabályokat tesztek fedik. |
+| November 25. | Csoport, három napszak, öt akció, két Strategy, esti elszámolás, gyógyítási kivétel. | Lejátszható egy teljes nap, az alapvető szabályokat tesztek fedik. |
 | November 26. | A tíz jelenet, négy kisorsolt esemény, befejezések, TSV-ranglista, hibakezelés és JUnit-tesztek. | Teljes menet után újraindítva is látszik az eredmény. |
 | November 27. | Próba-végigjátszás, szükséges finomhangolás, README, UML és tesztek ellenőrzése friss klónból. Végleges tag és kiadási jegyzet. | Beadható tároló-URL és címkézett kiadás. A hivatalos határidő november 29. |
 

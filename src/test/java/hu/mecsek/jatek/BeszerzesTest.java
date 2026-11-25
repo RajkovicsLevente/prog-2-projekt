@@ -9,11 +9,15 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.List;
+import java.util.Random;
 
 import static hu.mecsek.modell.Foglalkozas.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BeszerzesTest {
+    private final Random szokasosUt = new Random() {
+        @Override public int nextInt(int bound) { return bound - 1; }
+    };
     private final List<Foglalkozas> szakmak = List.of(PEK, APOLO, SZERELO, PEK);
 
     @Test
@@ -22,7 +26,7 @@ class BeszerzesTest {
             JatekAllapot allapot = new JatekAllapot(szakmak);
             assertEquals(JatekAllapot.NEVSOR, allapot.tagok().stream().map(Csoporttag::nev).toList());
             assertEquals(szakmak, allapot.tagok().stream().map(Csoporttag::foglalkozas).toList());
-            assertEquals(4, allapot.eloTagokSzama());
+            assertEquals(4, allapot.csapatLetszama());
             assertEquals(16, allapot.elelem());
             assertEquals(3, allapot.gyogyszer());
             assertEquals(3, allapot.felszereles());
@@ -34,28 +38,28 @@ class BeszerzesTest {
     @ParameterizedTest
     @CsvSource({"ELELEM,21,3,3","GYOGYSZER,16,4,3","FELSZERELES,16,3,4"})
     void helyiUtCsakACeltNoveli(Eroforras cel, int elelem, int gyogyszer, int felszereles) {
-        JatekVezerlo jatek = new JatekVezerlo(szakmak);
+        JatekVezerlo jatek = new JatekVezerlo(szakmak, szokasosUt);
         jatek.beszerzes(new HelyiBeszerzes(), cel);
-        keszletetEllenoriz(jatek.allapot(), elelem, gyogyszer, felszereles, 10);
+        keszletetEllenoriz(jatek.allapot(), elelem, gyogyszer, felszereles, 7);
     }
 
     @ParameterizedTest
     @CsvSource({"ELELEM,24,3,2","GYOGYSZER,16,6,2","FELSZERELES,16,3,5"})
     void pecsiUtACeltHozzaEsElszamoljaAzUtat(Eroforras cel, int elelem, int gyogyszer, int felszereles) {
-        JatekVezerlo jatek = new JatekVezerlo(szakmak);
+        JatekVezerlo jatek = new JatekVezerlo(szakmak, szokasosUt);
         jatek.beszerzes(new PecsiBeszerzout(), cel);
-        keszletetEllenoriz(jatek.allapot(), elelem, gyogyszer, felszereles, 28);
+        keszletetEllenoriz(jatek.allapot(), elelem, gyogyszer, felszereles, 25);
     }
 
     @Test
     void felszerelesNelkulIsLehetIndulniEsElfogaskorNincsKoltsegVagyHozam() {
         JatekAllapot allapot = new JatekAllapot(szakmak);
         PecsiBeszerzout ut = new PecsiBeszerzout();
-        for (int i = 0; i < 3; i++) ut.beszerez(allapot, Eroforras.ELELEM);
+        for (int i = 0; i < 3; i++) ut.beszerez(allapot, Eroforras.ELELEM, szokasosUt);
         keszletetEllenoriz(allapot, 40, 3, 0, 64);
-        ut.beszerez(allapot, Eroforras.FELSZERELES);
+        ut.beszerez(allapot, Eroforras.FELSZERELES, szokasosUt);
         keszletetEllenoriz(allapot, 40, 3, 2, 82);
-        ut.beszerez(allapot, Eroforras.GYOGYSZER);
+        ut.beszerez(allapot, Eroforras.GYOGYSZER, szokasosUt);
         keszletetEllenoriz(allapot, 40, 3, 2, 100);
     }
 

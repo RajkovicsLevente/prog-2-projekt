@@ -1,7 +1,7 @@
 package hu.mecsek.jatek;
 
 public enum Napszak {
-    REGGEL("Reggel"), DELUTAN("Délután"), ESTE("Este");
+    REGGEL("Reggel"), DELUTAN("Délután"), ESTE("Este"), VACSORA("Vacsora");
 
     private final String nev;
 
