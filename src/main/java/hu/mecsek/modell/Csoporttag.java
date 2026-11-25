@@ -1,7 +1,11 @@
 package hu.mecsek.modell;
 
-public record Csoporttag(String nev, int eletero, Foglalkozas foglalkozas) {
-    public Csoporttag {
+public final class Csoporttag {
+    private final String nev;
+    private final Foglalkozas foglalkozas;
+    private int eletero;
+
+    public Csoporttag(String nev, int eletero, Foglalkozas foglalkozas) {
         if (nev == null || nev.isBlank()) {
             throw new IllegalArgumentException("A csoporttagnak név kell.");
         }
@@ -10,6 +14,19 @@ public record Csoporttag(String nev, int eletero, Foglalkozas foglalkozas) {
         }
         if (foglalkozas == null) {
             throw new IllegalArgumentException("Válassz foglalkozást a csoporttagnak.");
+        }
+        this.nev = nev;
+        this.eletero = eletero;
+        this.foglalkozas = foglalkozas;
+    }
+
+    public String nev() { return nev; }
+    public int eletero() { return eletero; }
+    public Foglalkozas foglalkozas() { return foglalkozas; }
+
+    void eleterotModosit(int valtozas) {
+        if (eletbenVan()) {
+            eletero = Math.max(0, Math.min(100, eletero + valtozas));
         }
     }
 

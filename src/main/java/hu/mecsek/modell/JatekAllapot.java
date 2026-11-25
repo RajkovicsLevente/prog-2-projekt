@@ -1,7 +1,9 @@
 package hu.mecsek.modell;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.StringJoiner;
 
 public final class JatekAllapot {
     public static final List<String> NEVSOR = List.of("Bálint", "Imre", "Feri", "Jóska");
@@ -56,6 +58,62 @@ public final class JatekAllapot {
         }
         felszereles--;
         return true;
+    }
+
+    public List<Csoporttag> kezelhetoTagok() {
+        return tagok.stream().filter(t -> t.eletbenVan() && t.eletero() < 100)
+                .sorted(Comparator.comparingInt(Csoporttag::eletero)).toList();
+    }
+
+    public String kezel(Csoporttag tag) {
+        if (gyogyszer == 0) throw new NincsGyogyszerException();
+        if (!kezelhetoTagok().contains(tag)) {
+            throw new IllegalArgumentException("Csak élő, ellátásra szoruló csoporttag kezelhető.");
+        }
+        int elotte = tag.eletero();
+        tag.eleterotModosit(25);
+        gyogyszer--;
+        return "%s életereje: %d → %d. Gyógyszer: %d → %d.".formatted(
+                tag.nev(), elotte, tag.eletero(), gyogyszer + 1, gyogyszer);
+    }
+
+    public String laz(Csoporttag tag) {
+        if (!tagok.contains(tag) || !tag.eletbenVan()) throw new IllegalArgumentException("Érvénytelen beteg.");
+        int elotte = tag.eletero();
+        tag.eleterotModosit(-10);
+        return "%s életereje: %d → %d.".formatted(tag.nev(), elotte, tag.eletero());
+    }
+
+    public String moraltModosit(int mennyiseg) {
+        int elotte = moral;
+        moral = Math.max(0, Math.min(100, moral + mennyiseg));
+        return "Morál: %d → %d.".formatted(elotte, moral);
+    }
+
+    public String elelmetLevon(int adag) {
+        if (adag < 0) throw new IllegalArgumentException("A levonás nem lehet negatív.");
+        int elotte = elelem;
+        elelem -= Math.min(elelem, adag);
+        return "Élelem: %d → %d adag.".formatted(elotte, elelem);
+    }
+
+    public String estiElszamolas() {
+        int igeny = (int) eloTagokSzama();
+        int hiany = Math.max(0, igeny - elelem);
+        String vacsora = elelmetLevon(igeny);
+        if (hiany > 0) {
+            int veszteseg = 5 * hiany;
+            StringJoiner eletero = new StringJoiner(", ");
+            for (Csoporttag tag : tagok) {
+                if (tag.eletbenVan()) {
+                    int elotte = tag.eletero();
+                    tag.eleterotModosit(-veszteseg);
+                    eletero.add("%s %d → %d".formatted(tag.nev(), elotte, tag.eletero()));
+                }
+            }
+            vacsora += " Hiány: %d adag.\nÉleterő: %s.".formatted(hiany, eletero);
+        }
+        return vacsora + " " + moraltModosit(-3);
     }
 
     public void veszelytNovel(int novekedes) {
