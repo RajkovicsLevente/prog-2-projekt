@@ -8,7 +8,7 @@ import java.util.random.RandomGenerator;
 public final class HelyiBeszerzes extends BeszerzesiStrategia {
     private int hozam(JatekAllapot allapot, Eroforras cel) {
         if (cel == Eroforras.ELELEM) {
-            return allapot.atlagMoral() >= 40 ? 5 : 3;
+            return allapot.atlagMoral() >= 40 ? 3 : 2;
         }
         return 1;
     }

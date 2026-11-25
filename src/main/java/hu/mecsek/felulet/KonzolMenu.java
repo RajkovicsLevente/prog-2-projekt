@@ -98,6 +98,10 @@ public final class KonzolMenu {
                   Ellátás   Te választod ki, hogy élelem, gyógyszer vagy
                             felszerelés kell. A helyi út biztonságos.
                             Pécsről több érkezik, de nő a veszély.
+                            Pécsen az első napon fejenként 20% a sérülés esélye.
+                            A második naptól minden reggel 4,5 százalékponttal nő.
+                            Minden elvesztett társ után 10 százalékponttal csökken.
+                            Egy sérülés 20 életerőbe kerül.
                             A gyógyszer egy társon segít, a pihenés
                             az egész csoport morálját javítja.
 
@@ -212,10 +216,10 @@ public final class KonzolMenu {
     private String akciotValaszt(JatekVezerlo jatek) {
         while (true) {
             kimenet.println("""
-                      [1] Pihenés (+8 morál)     [2] Helyi beszerzés
+                      [1] Pihenés (+%d morál)     [2] Helyi beszerzés
                       [3] Pécsi beszerzőút       [4] Társ ellátása
                       [5] Rádiós információszerzés (−4, −8, −12 vagy −16 veszély)
-                      [0] Menet félbehagyása""");
+                      [0] Menet félbehagyása""".formatted(JatekVezerlo.PIHENES_MORAL));
             int valasz = valasztas(0, 5);
             switch (valasz) {
                 case -1 -> { return null; }
@@ -330,6 +334,7 @@ public final class KonzolMenu {
         kimenet.printf("  Élelem: %d adag   (estére %d kell)%n", allapot.elelem(), allapot.csapatLetszama());
         kimenet.printf("  Gyógyszer: %-3d     Felszerelés: %d%n", allapot.gyogyszer(), allapot.felszereles());
         kimenet.printf("  Csapatátlag: %d/100 morál      Veszély: %d/100%n", allapot.atlagMoral(), allapot.veszely());
+        kimenet.printf("  Mai sérülésesély Pécsen: %s fejenként%n", allapot.pecsiSerulesEsely());
     }
 
     private int valasztas(int minimum, int maximum) {

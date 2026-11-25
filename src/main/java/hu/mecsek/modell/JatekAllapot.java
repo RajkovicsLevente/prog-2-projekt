@@ -3,14 +3,19 @@ package hu.mecsek.modell;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.StringJoiner;
+import java.util.Locale;
 import java.util.Set;
+import java.util.StringJoiner;
+import java.util.random.RandomGenerator;
 
 public final class JatekAllapot {
     public static final List<String> NEVSOR = List.of("Bálint", "Imre", "Feri", "Jóska");
     public static final int ALAP_ELELEM = 10;
     public static final int ALAP_GYOGYSZER = 2;
     public static final int ALAP_FELSZERELES = 2;
+    public static final int PECSI_SERULES = 20;
+    private static final int NAPI_NOVEKEDES_EZRELEK = 45;
+    private static final int KIESO_TARS_EZRELEKE = 100;
     private final List<Csoporttag> tagok;
     private int elelem = ALAP_ELELEM;
     private int gyogyszer = ALAP_GYOGYSZER;
@@ -18,6 +23,7 @@ public final class JatekAllapot {
     public static final int DUPLA_ADAG_BONUSZ = 18;
     public static final int ARULAS_VESZELYE = 25;
     private int veszely = 10;
+    private int pecsiSerulesEzrelek = 200;
 
     public JatekAllapot(List<Foglalkozas> foglalkozasok) {
         if (foglalkozasok.size() != NEVSOR.size()) {
@@ -40,6 +46,36 @@ public final class JatekAllapot {
         return (int) tagok.stream().filter(Csoporttag::csapatbanVan).mapToInt(Csoporttag::moral).average().orElse(0);
     }
     public int veszely() { return veszely; }
+
+    public String pecsiSerulesEsely() {
+        return String.format(Locale.forLanguageTag("hu-HU"), "%.1f%%", pecsiSerulesEzrelek / 10.0);
+    }
+
+    public void pecsiSerulesEselytNovel() {
+        pecsiSerulesEzrelek = Math.min(1000, pecsiSerulesEzrelek + NAPI_NOVEKEDES_EZRELEK);
+    }
+
+    public String pecsiSerulesek(RandomGenerator veletlen) {
+        int indulasiEsely = pecsiSerulesEzrelek;
+        StringJoiner serultek = new StringJoiner("\n");
+        for (Csoporttag tag : tagok) {
+            if (tag.csapatbanVan() && veletlen.nextInt(1000) < indulasiEsely) {
+                int elotte = tag.eletero();
+                eleterotLevon(tag, PECSI_SERULES);
+                serultek.add("%s megsérült. Életerő: %d → %d.".formatted(tag.nev(), elotte, tag.eletero()));
+            }
+        }
+        return serultek.length() == 0 ? "Mindenki sérülés nélkül tért vissza." : serultek.toString();
+    }
+
+    private void tarsKiesett() {
+        pecsiSerulesEzrelek = Math.max(0, pecsiSerulesEzrelek - KIESO_TARS_EZRELEKE);
+    }
+
+    private void eleterotLevon(Csoporttag tag, int pont) {
+        tag.eleterotModosit(-pont);
+        if (!tag.eletbenVan()) tarsKiesett();
+    }
 
     public long csapatLetszama() {
         return tagok.stream().filter(Csoporttag::csapatbanVan).count();
@@ -84,7 +120,7 @@ public final class JatekAllapot {
     public String laz(Csoporttag tag) {
         if (!tagok.contains(tag) || !tag.csapatbanVan()) throw new IllegalArgumentException("Érvénytelen beteg.");
         int elotte = tag.eletero();
-        tag.eleterotModosit(-10);
+        eleterotLevon(tag, 10);
         return "%s életereje: %d → %d.".formatted(tag.nev(), elotte, tag.eletero());
     }
 
@@ -101,6 +137,7 @@ public final class JatekAllapot {
         tag.moraltModosit(valtozas);
         String sor = "%s morálja: %d → %d.".formatted(tag.nev(), elotte, tag.moral());
         if (!tag.csapatbanVan()) {
+            tarsKiesett();
             sor += " Elhagyta a csapatot és feladta a társait a szovjet katonáknak. "
                     + veszelytModosit(ARULAS_VESZELYE);
         }
@@ -132,7 +169,7 @@ public final class JatekAllapot {
             for (Csoporttag tag : tagok) {
                 if (tag.csapatbanVan()) {
                     int elotte = tag.eletero();
-                    tag.eleterotModosit(-veszteseg);
+                    eleterotLevon(tag, veszteseg);
                     eletero.add("%s %d → %d".formatted(tag.nev(), elotte, tag.eletero()));
                 }
             }

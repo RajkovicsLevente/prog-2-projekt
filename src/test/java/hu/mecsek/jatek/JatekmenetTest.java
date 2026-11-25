@@ -20,7 +20,7 @@ class JatekmenetTest {
         a.elelmetLevon(a.elelem() - 2);
         a.estiElszamolas(Set.of());
         assertEquals(0, a.elelem());
-        assertEquals(53, a.atlagMoral());
+        assertEquals(48, a.atlagMoral());
         assertTrue(a.tagok().stream().allMatch(t -> t.eletero() == 70));
         Csoporttag feri = a.tagok().get(2);
         for (int i = 0; i < 7; i++) a.laz(feri);
@@ -78,7 +78,7 @@ class JatekmenetTest {
                 assertFalse(j.vege());
                 j.pihen();
                 assertEquals(Napszak.VACSORA, j.napszak());
-                j.vacsora(Set.of());
+                j.vacsora(nap == 1 ? Set.copyOf(j.allapot().tagok()) : Set.of());
             }
             assertEquals(4, cimek.size());
             assertEquals(2, kedvezo);
@@ -114,7 +114,7 @@ class JatekmenetTest {
         JatekAllapot a = new JatekAllapot(szakmak);
         a.elelmetLevon(a.elelem() - 1);
         assertEquals("Élelem: 1 → 0 adag.", Esemenyek.jelenet(3).alkalmaz(a));
-        a.moraltModosit(42);
+        a.moraltModosit(47);
         Esemenyek.jelenet(5).alkalmaz(a);
         assertEquals(100, a.atlagMoral());
         a.moraltModosit(-97);
@@ -122,11 +122,11 @@ class JatekmenetTest {
         assertEquals(0, a.csapatLetszama());
         a = new JatekAllapot(szakmak);
         a.elelmetLevon(a.elelem());
-        a.moraltModosit(-16);
+        a.moraltModosit(-11);
         HelyiBeszerzes helyi = new HelyiBeszerzes();
         helyi.beszerez(a, Eroforras.ELELEM, new Random(1));
         a.moraltModosit(1);
         helyi.beszerez(a, Eroforras.ELELEM, new Random(1));
-        assertEquals(8, a.elelem());
+        assertEquals(5, a.elelem());
     }
 }

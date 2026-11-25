@@ -61,8 +61,9 @@ Minden elért napon pontosan egyszer, reggel, az első választás előtt kell k
 | Élelem | 10 adag | Egész szám, minimum 0. Egy élő embernek este egy adag kell. |
 | Gyógyszer | 2 adag | Egész szám, minimum 0. Egy kezelés egy adagot fogyaszt. |
 | Felszerelés | 2 egység | Egész szám, minimum 0. Ha induláskor van felszerelés, egy sikeres pécsi út egy egységet használ el. Ez +2 élelmet vagy +1 gyógyszert, illetve felszerelést tesz hozzá a választott cél hozamához. |
-| Egyéni morál | 55 fejenként | 0–100. Nulla morálnál a tag végleg távozik, és egyszer +25 veszélyt okoz. Ha a jelen lévő tagok átlagmorálja 40 alatti, a csoport három adaggal tér vissza az öt helyett. A menü az aktuális hozamot mutatja. |
+| Egyéni morál | 50 fejenként | 0–100. Nulla morálnál a tag végleg távozik, és egyszer +25 veszélyt okoz. Legalább 40-es csapatátlagnál a helyi út 3 adag élelmet hoz, alatta 2-t. |
 | Veszély | 10 | 0–100. Minden reggel −3, az elsőt is beleértve. Az út, a pletyka, a rádió és a távozás szabályait lásd lejjebb. |
+| Pécsi sérülés esélye | 20% fejenként az első napon | A 2–10. nap elején egyszer 4,5 százalékponttal nő, az utak számától függetlenül. Minden halál vagy végleges távozás azonnal 10 százalékponttal csökkenti az esélyt, a táborban is. A határok 0 és 100%. Elfogáskor a menet azonnal véget ér. Egyébként minden aktív tag külön dob az út indulásakor érvényes eséllyel. Egy sérülés 20 életerőbe kerül. Ha senki sem tér haza, a csapat nem kapja meg a készletet. |
 | Csoport | 4 fő | A létszám a pozitív életerejű és pozitív morálú tagok száma. Tagot nem törlünk a névsorból. |
 | Egyéni életerő | 80 fejenként | 0–100. A 0 végleges kiesés. Kezelni az 1–99 közötti életerejű tagokat lehet. |
 
@@ -81,8 +82,8 @@ A változásokat a modell saját metódusai végzik. Minden kijelzett változás
 
 | Választás | Hatás | Példa a visszajelzésre |
 |---|---|---|
-| 1. Pihenés | Morál +8, legfeljebb 100. | „Végre jut idő egy forró teára. Morál: 35 → 43.” |
-| 2. Helyi beszerzés | Választható: 5 élelem (40 alatti morálnál 3), 1 gyógyszer vagy 1 felszerelés. | „A kosárban öt adag élelem van. Élelem: 2 → 7. Ma este 4 adag kell.” |
+| 1. Pihenés | Minden jelen lévő tag +3 morált nyer, legfeljebb 100-ig. | „Bálint morálja: 35 → 38.” |
+| 2. Helyi beszerzés | A választható cél 3 élelem (40 alatti átlagmorálnál 2), 1 gyógyszer vagy 1 felszerelés. | „A táborba érkezett: 3 élelem.” |
 | 3. Pécsi beszerzőút | Egy kiválasztott erőforrás érkezik. Felszerelés nélkül 6 élelem, 2 gyógyszer vagy 2 felszerelés a hozam. Meglévő felszerelésből 1-et felhasználva 8 élelem, 3 gyógyszer vagy 3 felszerelés érkezik. A felszerelést célzó út nettó nyeresége mindkét esetben 2. Felszerelésnél a +18 veszély helyett 30% eséllyel +36 jár. Élelemnél és gyógyszernél az alap +18, de 45% eséllyel egy pletyka legfeljebb 10 pontot levon az út tényleges (100-nál korlátozott) növekményéből. Az út végső veszélye nem lehet alacsonyabb az indulási értéknél. A költség, az esélyek és a hozam előre látszanak. Ha a veszély eléri a 100-at, az út elfogással végződik, hozam és felszerelésfogyás nélkül. | „Egy felszerelést elhasználtatok. Hoztatok 3 gyógyszert. Veszély: 28 → 46.” |
 | 4. Beteg vagy sérült társ ellátása | A program életerő szerint növekvően, egyezésnél az eredeti névsor szerint listázza a kezelhető tagokat. A játékos választ. Egy gyógyszerért +25 életerő, legfeljebb 100. | „Feri: 60 → 85 életerő. Gyógyszer: 2 → 1 adag.” |
 | 5. Rádiós információszerzés | Egy napszak, egyenlő eséllyel −4, −8, −12 vagy −16 veszély. A veszély minimuma 0. | „Híreket kaptatok a rádión.” |
@@ -186,10 +187,13 @@ classDiagram
 
 **Első JUnit-esetek:** az egyéni foglalkozások összeadódó bónuszai és mindhárom cél mindkét beszerzési szabállyal; a 100-at elérő út elfogást okoz jóváírás nélkül; éhezés és kiesés; sikertelen gyógyítás állapotváltozás nélkül; határértékek (0, 100); csak a három kijelölt reggeli jelenetnek van hatása; véletlen események időzítése és ismétlésmentessége; tizedik esti vereség elsőbbsége a győzelemmel szemben; ideiglenes mappában ranglista létrehozása, visszaolvasása és rendezése. A beadás előtt egy teljes rövid menet idejét is mérjük meg.
 
-**Két lejátszási próba az első beállításokhoz:**
+**Játékegyensúly.** Döntéssoronként 1000 menet futott a játékvezérlővel, a Java `Random` 0–999 kezdőértékeivel. A névsorban sorban pék, ápoló, szerelő és pék szerepelt. A győzelemhez legalább egy társ kell a tizedik estére, 100 alatti veszélyszinttel.
 
-1. Minden reggel helyi élelembeszerzés, délután és este pihenés. Az ötadagos napi hozamból négy adagot elfogyaszt a csoport. A tíz nap során az étel kitart, a veszély 0-ig csökken, és mind a négy férfi életben marad. Ez egy ismételhető győzelmi próba a fejlesztéshez. A játékegyensúly tesztjén külön figyelni kell arra, van-e elég indoka a játékosnak más akciót is választani.
-2. Küldd a csoportot minden napszakban Pécsre, és adj egy-egy adagot esténként. Különleges út és pletyka nélkül az első reggelen 7-ről indulsz, a második nap esti, hatodik útján elérheted a 100-at.
+| Kipróbált döntéssor | Győzelem | Négy fővel megnyert menet |
+|---|---:|---:|
+| Reggel helyi élelem, délután és este pihenés, mindenkinek alapadag. | 246/1000 | 246/1000 |
+| Reggel pécsi élelem. Este 65 fölötti veszélynél rádió. A többi napszakban a legsérültebb társ kezelése, ha legfeljebb 60 az életereje és van gyógyszer, egyébként pihenés. Szabad készletből 35 vagy kevesebb morálnál pótadag, a legalacsonyabb morálú társ kap először. | 946/1000 | 341/1000 |
+| Páratlan reggeleken helyi, párosakon pécsi élelem. A további akciók sorrendben a következők: 55-től rádió, sérült esetén kezelés vagy helyi gyógyszerbeszerzés, egyébként pihenés. Pótadag az előző sor szerint. | 1000/1000 | 1000/1000 |
 
 ## 10. Négynapos fejlesztési és beadási terv
 

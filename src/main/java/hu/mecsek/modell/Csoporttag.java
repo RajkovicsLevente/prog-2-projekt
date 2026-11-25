@@ -4,7 +4,7 @@ public final class Csoporttag {
     private final String nev;
     private final Foglalkozas foglalkozas;
     private int eletero;
-    private int moral = 55;
+    private int moral = 50;
     private int serultNapok;
 
     public int moral() { return moral; }

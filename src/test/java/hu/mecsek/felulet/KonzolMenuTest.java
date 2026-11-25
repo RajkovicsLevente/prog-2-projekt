@@ -37,7 +37,7 @@ class KonzolMenuTest {
         assertTrue(szoveg.contains("1. nap – Reggel – Névsor"));
         assertTrue(szoveg.contains("Jóska – Pék (+3 élelem)"));
         assertTrue(szoveg.contains("Élelem: 16"));
-        assertTrue(szoveg.contains("Élelem: 21"));
+        assertTrue(szoveg.contains("Élelem: 19"));
         assertFalse(Files.exists(mappa.resolve("lista.tsv")));
     }
 
@@ -47,6 +47,9 @@ class KonzolMenuTest {
         int bevezeto = szoveg.indexOf("Az asztalon négy bádogbögre áll");
         assertTrue(bevezeto >= 0);
         assertTrue(szoveg.contains("Pécsről megérkezett: 3 gyógyszer"));
+        assertTrue(szoveg.contains("Sérülés esélye fejenként: 20,0%"));
+        assertTrue(szoveg.contains("Mindenki sérülés nélkül tért vissza."));
+        assertTrue(szoveg.contains("Mai sérülésesély Pécsen: 20,0% fejenként"));
         assertTrue(szoveg.contains("Gyógyszer: 9"));
         assertTrue(szoveg.indexOf("1. nap – Reggel – Névsor") > bevezeto);
     }
@@ -56,17 +59,19 @@ class KonzolMenuTest {
         String szoveg = menet("1\n2\n1\n1\n1\n1\n5\n1\n1\n2\n1\n1\n1\n0\n1\n0\n");
         assertTrue(szoveg.contains("(Több élelem fogyasztása esetén pozitív bónuszt kap az egyén morálja.)"));
         for (String nev : List.of("Bálint", "Imre", "Feri", "Jóska")) {
-            assertTrue(szoveg.contains(nev + " – életerő: 80/100, morál: 71/100."));
+            assertTrue(szoveg.contains(nev + " – életerő: 80/100, morál: 56/100."));
         }
-        assertTrue(szoveg.contains("Bálint morálja: 71 → 87."));
-        assertTrue(szoveg.contains("Imre morálja: 71 → 69."));
+        assertTrue(szoveg.contains("Bálint morálja: 56 → 72."));
+        assertTrue(szoveg.contains("Imre morálja: 56 → 54."));
         assertTrue(szoveg.contains("2. nap – Reggel"));
     }
 
     @Test
     void teljesMenetekUtanUjrainditvaIsOlvashatoARanglista() throws Exception {
         String inditas = "1\n2\n1\n1\n1\n1\n";
-        String gyozelem = menet(inditas + ("2\n1\n1\n1\n" + "1\n".repeat(4)).repeat(10) + "0\n");
+        String akciok = "2\n1\n1\n1\n";
+        String gyozelem = menet(inditas + akciok + "2\n".repeat(4)
+                + (akciok + "1\n".repeat(4)).repeat(9) + "0\n");
         assertTrue(gyozelem.contains("A tizedik estét 4 ember érte meg"));
         String vereseg = menet(inditas + HAT_VAROSI_UT + "0\n");
         assertTrue(vereseg.contains("A csoportot elfogták"));

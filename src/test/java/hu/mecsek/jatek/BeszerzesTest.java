@@ -36,7 +36,7 @@ class BeszerzesTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"ELELEM,21,3,3","GYOGYSZER,16,4,3","FELSZERELES,16,3,4"})
+    @CsvSource({"ELELEM,19,3,3","GYOGYSZER,16,4,3","FELSZERELES,16,3,4"})
     void helyiUtCsakACeltNoveli(Eroforras cel, int elelem, int gyogyszer, int felszereles) {
         JatekVezerlo jatek = new JatekVezerlo(szakmak, szokasosUt);
         jatek.beszerzes(new HelyiBeszerzes(), cel);

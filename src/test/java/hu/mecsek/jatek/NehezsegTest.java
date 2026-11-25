@@ -19,18 +19,18 @@ class NehezsegTest {
         Csoporttag feri = a.tagok().get(2);
         a.estiElszamolas(Set.of(balint));
         assertEquals(17, a.elelem());
-        assertEquals(71, balint.moral());
-        assertEquals(53, feri.moral());
+        assertEquals(66, balint.moral());
+        assertEquals(48, feri.moral());
         a.estiElszamolas(Set.of());
-        assertEquals(49, feri.moral());
+        assertEquals(44, feri.moral());
         assertEquals(2, feri.serultNapok());
         a.kezel(feri);
         assertEquals(0, feri.serultNapok());
         a.estiElszamolas(Set.of());
-        assertEquals(49, feri.moral());
+        assertEquals(44, feri.moral());
         a.laz(feri);
         a.estiElszamolas(Set.of());
-        assertEquals(47, feri.moral());
+        assertEquals(42, feri.moral());
         assertEquals(1, feri.serultNapok());
     }
 
@@ -54,7 +54,7 @@ class NehezsegTest {
     @Test
     void arulasEgyszerNovelVeszelytEsATavozoNemFogyaszt() {
         Csoporttag balint = a.tagok().get(0);
-        a.moraltModosit(-52);
+        a.moraltModosit(-47);
         a.estiElszamolas(Set.of(balint));
         a.moraltModosit(-1);
         assertEquals(1, a.csapatLetszama());

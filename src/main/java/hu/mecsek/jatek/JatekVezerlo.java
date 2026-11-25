@@ -11,6 +11,7 @@ import java.util.Random;
 import java.util.Set;
 
 public final class JatekVezerlo {
+    public static final int PIHENES_MORAL = 3;
     private final JatekAllapot allapot;
     private final Esemenyek esemenyek;
     private final Random veletlen;
@@ -61,7 +62,7 @@ public final class JatekVezerlo {
 
     public String pihen() {
         aktivMenetKell();
-        return akcioUtan("Végre jut idő egy forró teára. " + allapot.moraltModosit(8));
+        return akcioUtan("Végre jut idő egy forró teára. " + allapot.moraltModosit(PIHENES_MORAL));
     }
 
     public String radiozik() {
@@ -104,6 +105,7 @@ public final class JatekVezerlo {
     }
 
     private void reggeltKezd() {
+        if (nap() > 1) allapot.pecsiSerulesEselytNovel();
         String csokkenes = "Reggeli enyhülés. " + allapot.veszelytModosit(-3);
         String tortenet = jelenet().alkalmaz(allapot);
         reggeliHatas = tortenet.isEmpty() ? csokkenes : csokkenes + "\n" + tortenet;

@@ -26,7 +26,9 @@ public final class PecsiBeszerzout extends BeszerzesiStrategia {
                 : "Veszély: +18. Pletyka esélye: 45%, az út növekményéből legfeljebb −10.";
         String ut = "Pécsi beszerzőút\n" + kockazat;
         String ar = allapot.felszereles() > 0 ? " Útiköltség: 1 felszerelés." : "";
-        return ut + ar + "\nSikeres út hozama: +" + hozam(allapot, cel) + " " + cel.nev() + ".";
+        return ut + ar + "\nSérülés esélye fejenként: " + allapot.pecsiSerulesEsely()
+                + " (−" + JatekAllapot.PECSI_SERULES + " életerő).\nSikeres út hozama: +"
+                + hozam(allapot, cel) + " " + cel.nev() + ".";
     }
 
     @Override
@@ -40,10 +42,13 @@ public final class PecsiBeszerzout extends BeszerzesiStrategia {
         if (pletyka) esemeny = "Pletyka Pécsről: az út veszélynövekedése " + enyhites + " ponttal kisebb. ";
         String hatas = esemeny + allapot.veszelytModosit(novekedes - enyhites);
         if (allapot.veszely() == 100) return hatas + " A csoportot elfogták.";
+        String serulesek = allapot.pecsiSerulesek(veletlen);
+        if (allapot.csapatLetszama() == 0) return hatas + "\n" + serulesek + "\nSenki sem tért vissza Pécsről.";
         int mennyiseg = hozam(allapot, cel);
         boolean fizetett = allapot.felszerelestFelhasznal();
         allapot.keszletetNovel(cel, mennyiseg);
         String ar = fizetett ? " Az útra elhasználtatok 1 felszerelést." : "";
-        return "Pécsről megérkezett: " + mennyiseg + " " + cel.nev() + "." + ar + "\n" + hatas;
+        return "Pécsről megérkezett: " + mennyiseg + " " + cel.nev() + "." + ar + "\n" + hatas
+                + "\n" + serulesek;
     }
 }
