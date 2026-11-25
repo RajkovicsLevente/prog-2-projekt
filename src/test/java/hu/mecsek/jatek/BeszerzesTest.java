@@ -49,14 +49,14 @@ class BeszerzesTest {
 
     @Test
     void felszerelesNelkulIsLehetIndulniEsElfogaskorNincsKoltsegVagyHozam() {
-        JatekVezerlo jatek = new JatekVezerlo(szakmak);
+        JatekAllapot allapot = new JatekAllapot(szakmak);
         PecsiBeszerzout ut = new PecsiBeszerzout();
-        for (int i = 0; i < 3; i++) jatek.beszerzes(ut, Eroforras.ELELEM);
-        keszletetEllenoriz(jatek.allapot(), 40, 3, 0, 64);
-        jatek.beszerzes(ut, Eroforras.FELSZERELES);
-        keszletetEllenoriz(jatek.allapot(), 40, 3, 2, 82);
-        jatek.beszerzes(ut, Eroforras.GYOGYSZER);
-        keszletetEllenoriz(jatek.allapot(), 40, 3, 2, 100);
+        for (int i = 0; i < 3; i++) ut.beszerez(allapot, Eroforras.ELELEM);
+        keszletetEllenoriz(allapot, 40, 3, 0, 64);
+        ut.beszerez(allapot, Eroforras.FELSZERELES);
+        keszletetEllenoriz(allapot, 40, 3, 2, 82);
+        ut.beszerez(allapot, Eroforras.GYOGYSZER);
+        keszletetEllenoriz(allapot, 40, 3, 2, 100);
     }
 
     private void keszletetEllenoriz(JatekAllapot allapot, int elelem, int gyogyszer, int felszereles, int veszely) {
