@@ -35,7 +35,7 @@ class KonzolMenuTest {
         assertTrue(szoveg.contains("Elolvasod a bevezetőt?"));
         assertFalse(szoveg.contains("Az asztalon négy bádogbögre áll"));
         assertTrue(szoveg.contains("1. nap – Reggel – Névsor"));
-        assertTrue(szoveg.contains("Jóska – Pék (+3 élelem)"));
+        assertTrue(szoveg.contains("Ottó – Pék (+3 élelem)"));
         assertTrue(szoveg.contains("Élelem: 16"));
         assertTrue(szoveg.contains("Élelem: 19"));
         assertFalse(Files.exists(mappa.resolve("lista.tsv")));
@@ -46,10 +46,10 @@ class KonzolMenuTest {
         String szoveg = menet("1\n1\n\n2\n2\n2\n2\n3\n2\n0\n1\n0\n");
         int bevezeto = szoveg.indexOf("Az asztalon négy bádogbögre áll");
         assertTrue(bevezeto >= 0);
-        assertTrue(szoveg.contains("Pécsről megérkezett: 3 gyógyszer"));
-        assertTrue(szoveg.contains("Sérülés esélye fejenként: 20,0%"));
+        assertTrue(szoveg.contains("Ezt hoztátok Pécsről: 3 adag gyógyszer"));
+        assertTrue(szoveg.contains("Sérülési esély fejenként: 20,0%"));
         assertTrue(szoveg.contains("Mindenki sérülés nélkül tért vissza."));
-        assertTrue(szoveg.contains("Mai sérülésesély Pécsen: 20,0% fejenként"));
+        assertEquals(1, szoveg.lines().filter(sor -> sor.contains("20,0%")).count());
         assertTrue(szoveg.contains("Gyógyszer: 9"));
         assertTrue(szoveg.indexOf("1. nap – Reggel – Névsor") > bevezeto);
     }
@@ -57,12 +57,12 @@ class KonzolMenuTest {
     @Test
     void mindenkinekKulonValaszthatoAVacsoraja() {
         String szoveg = menet("1\n2\n1\n1\n1\n1\n5\n1\n1\n2\n1\n1\n1\n0\n1\n0\n");
-        assertTrue(szoveg.contains("(Több élelem fogyasztása esetén pozitív bónuszt kap az egyén morálja.)"));
-        for (String nev : List.of("Bálint", "Imre", "Feri", "Jóska")) {
-            assertTrue(szoveg.contains(nev + " – életerő: 80/100, morál: 56/100."));
+        assertTrue(szoveg.contains("Aki pótadagot kap, 18 morálpontot nyer."));
+        for (String nev : List.of("Ferenc", "József", "Sándor", "Ottó")) {
+            assertTrue(szoveg.contains(nev + " – életerő: 100/100, morál: 56/100."));
         }
-        assertTrue(szoveg.contains("Bálint morálja: 56 → 72."));
-        assertTrue(szoveg.contains("Imre morálja: 56 → 54."));
+        assertTrue(szoveg.contains("Ferenc morálja: 56 → 74."));
+        assertTrue(szoveg.contains("József morálja: 56 → 56."));
         assertTrue(szoveg.contains("2. nap – Reggel"));
     }
 

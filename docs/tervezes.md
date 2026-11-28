@@ -55,6 +55,7 @@ classDiagram
     }
     class BeszerzesiStrategia {
         <<abstract>>
+        +utleiras(JatekAllapot allapot) String*
         +ajanlat(JatekAllapot allapot, Eroforras cel) String*
         +beszerez(JatekAllapot allapot, Eroforras cel, RandomGenerator veletlen) String*
     }
@@ -65,10 +66,10 @@ classDiagram
 | Játékosként szeretném… | Elfogadási feltétel |
 |---|---|
 | első alkalommal elolvasni, később átugrani a bevezetőt | Mindkét választás után ugyanazt az első napi jelenetet és négytagú csoportot kapom. |
-| tudni, hogy kit és mit viszek a következő döntésbe | A program kiírja a neveket, az életerőt, az egyéni morált és a közös készleteket és az esti ételigényt. |
+| tudni, hogy kit és mit viszek a következő döntésbe | A program kiírja a neveket, az életerőt, az egyéni morált és a közös készleteket, valamint az esti ételigényt. |
 | külön foglalkozást választani mind a négy tagnak | Az azonos szakmák bónusza is összeadódik; az induló névsorban visszalátom a választásaimat. |
 | élelmet, gyógyszert vagy felszerelést kérni és hozzá utat választani | A választás előtt látom a várható következményeket, utána a tényleges hozamot és készleteket. |
-| mérlegelni, kibírja-e a csapat a következő pécsi utat | Indulás előtt látom az aznapi fejenkénti sérülésesélyt. Az első napon 20%, minden következő reggel 4,5 százalékponttal nő. Egy társ elvesztése 10 százalékponttal csökkenti az aktuális értéket. Visszatéréskor név szerint látom a sérülteket és az új életerejüket. |
+| mérlegelni, kibírja-e a csapat a következő pécsi utat | Indulás előtt látom az adott út fejenkénti sérülési esélyét egyszer, a készletek listája előtt. Az első napon 20%, minden következő reggel 4,5 százalékponttal nő. Egy társ elvesztése 10 százalékponttal csökkenti az aktuális értéket. Visszatéréskor név szerint látom a sérülteket és az új életerejüket. |
 | elgépelt menüszám után folytatni a játékot | A program ugyanarra a kérdésre kér új választ és megőrzi az állapotot. |
 | kezelni egy beteg társat | Egy gyógyszer egy élő tagon segít. Gyógyszerhiány és visszalépés esetén ugyanaz a napszak marad. |
 | megtervezni a napi étkezést | Esténként a program elszámolja az ételt és a hiány következményét. A kiesett tagokat megjelöli. |

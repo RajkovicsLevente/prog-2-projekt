@@ -11,25 +11,25 @@ import java.util.Random;
 final class Esemenyek {
     private static final List<NapiJelenet> NAPLO = List.of(
             new NapiJelenet("Névsor",
-                    "Bálint a füzet első lapjára írja: Imre, Feri, Jóska. A saját nevét majdnem elfelejti. A négy név alá odakerül az első dátum.", 0, 0),
+                    "Ferenc a füzet első lapjára írja: József, Sándor, Ottó. A saját nevét majdnem elfelejti. A négy név alá odakerül az első dátum.", 0, 0),
             new NapiJelenet("A villamosjegy",
-                    "A második laphoz pécsi villamosjegy tapad. A hátán Imre írása: „Ezzel utaztam utoljára hazáig.”", 0, 0),
+                    "A második laphoz pécsi villamosjegy tapad. A hátoldalán József kézírása: „Akkor még hazavitt a villamos.”", 0, 0),
             new NapiJelenet("Az alsó polc",
-                    "Éjjel beázott az alsó polc. Ahol tegnap a kétszersültet tartottátok, barna papír tapad a deszkához. Újra kell számolni, mi maradt szárazon.", 2, 0),
+                    "Éjjel beázott a kamra. Az alsó polcon a kétszersült csomagolópapírja a deszkához tapadt. Félreteszitek, ami száraz maradt.", 2, 0),
             new NapiJelenet("A pék receptje",
-                    "Az öreg pék beköszön. A füzetben meglátja a „vasárnapi leves” feliratot, ceruzát kér, és aláírja: „A galuskát kisebbre! Megdagad.” A nevét nem teszi oda.", 0, 0),
+                    "Az öreg pék beköszön. A füzetben meglátja a „vasárnapi leves” feliratot, ceruzát kér, és a recept alá firkantja: „A galuskát kisebbre! Megdagad.” A nevét nem teszi oda.", 0, 0),
             new NapiJelenet("A kék pulóver",
-                    "Egy pécsi asszony összehajtott cédulát tesz az asztalra. „A kék pulóvered kész. Anyád.” Aláírás nincs. Az üzenetet még egyszer felolvassátok.", 0, 8),
+                    "Egy pécsi asszony összehajtott cédulát tesz az asztalra. „Elkészült a kék pulóvered. Anyád.” Az asszony megígéri, hogy két nap múlva visszajön a válaszért.", 0, 8),
             new NapiJelenet("Négy szó",
-                    "A pulóverről szóló cédulával szemközt négy szó áll apró betűkkel: „Jó lesz. Köszönöm, anyám.” A lapot valaki már gondosan körbehajtotta, hogy borítékba férjen.", 0, 0),
+                    "A cédula mellett egy kitépett füzetlap fekszik. Négy szó áll rajta: „Jó lesz. Köszönöm, anyám.” Valaki már összehajtotta, hogy borítékba férjen.", 0, 0),
             new NapiJelenet("Az üres hely",
-                    "Az asszony mára ígérte, hogy visszajön a válaszért. A reggeli után is ott fekszik az összehajtott lap az üres pad szélén.", 0, -8),
+                    "Az asszony mára ígérte, hogy visszajön a válaszért. A megbeszélt idő elmúlt. A pad üres, az összehajtott lap még mindig ott fekszik a szélén.", 0, -8),
             new NapiJelenet("Az erdész rajza",
                     "Az erdész megáll az ajtóban, és belelapoz a füzetbe. Egy perc múlva ott a névsor mellett egy apró szarvas. „A lába túl hosszú lett” – mondja, de már nem radírozza ki.", 0, 0),
             new NapiJelenet("Odahaza",
-                    "Az utolsó előtti lap tetején egy kérdés: „Mit csinálsz először odahaza?” Alatta Feri régi bejegyzése: „Leveszem a cipőmet. Egyszer én is mezítláb megyek be a konyhába.”", 0, 0),
+                    "Az utolsó előtti lap tetején egy kérdés: „Mit csinálsz először odahaza?” Alatta Sándor régi bejegyzése: „Leveszem a cipőmet. Egyszer én is mezítláb megyek be a konyhába.”", 0, 0),
             new NapiJelenet("Az utolsó oldal",
-                    "A füzet az első lapnál nyílik ki. A névsor alatt maradt még egy sornyi hely. Az esti számot majd oda írod.", 0, 0));
+                    "A füzet az első lapnál nyílik ki. A névsor alatt egy sor még üres. Este ide kerül, hányan maradtatok.", 0, 0));
 
     private final Random veletlen;
     private final List<Boolean> sorrend = new ArrayList<>(List.of(true, true, false, false));

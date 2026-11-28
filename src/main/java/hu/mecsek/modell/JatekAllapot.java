@@ -9,7 +9,7 @@ import java.util.StringJoiner;
 import java.util.random.RandomGenerator;
 
 public final class JatekAllapot {
-    public static final List<String> NEVSOR = List.of("Bálint", "Imre", "Feri", "Jóska");
+    public static final List<String> NEVSOR = List.of("Ferenc", "József", "Sándor", "Ottó");
     public static final int ALAP_ELELEM = 10;
     public static final int ALAP_GYOGYSZER = 2;
     public static final int ALAP_FELSZERELES = 2;
@@ -105,6 +105,12 @@ public final class JatekAllapot {
                 .sorted(Comparator.comparingInt(Csoporttag::eletero)).toList();
     }
 
+    public void csapatotMeggyogyit() {
+        for (Csoporttag tag : kezelhetoTagok()) {
+            tag.eleterotModosit(100 - tag.eletero());
+        }
+    }
+
     public String kezel(Csoporttag tag) {
         if (gyogyszer == 0) throw new NincsGyogyszerException();
         if (!kezelhetoTagok().contains(tag)) {
@@ -181,8 +187,10 @@ public final class JatekAllapot {
             if (!tag.csapatbanVan()) continue;
             int bonusz = duplaAdag.contains(tag) ? DUPLA_ADAG_BONUSZ : 0;
             int buntetes = tag.estiMoralBuntetes();
-            beszamolo.add(egyeniMoral(tag, bonusz - buntetes)
-                    + " (Pótadag +" + bonusz + ", sérültség −" + buntetes + ".)");
+            StringJoiner okok = new StringJoiner(", ", " (", ")").setEmptyValue("");
+            if (bonusz > 0) okok.add("pótadag +" + bonusz);
+            if (buntetes > 0) okok.add("sérülés −" + buntetes);
+            beszamolo.add(egyeniMoral(tag, bonusz - buntetes) + okok);
         }
         return beszamolo.toString();
     }

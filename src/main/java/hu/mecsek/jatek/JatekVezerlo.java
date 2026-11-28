@@ -15,7 +15,16 @@ public final class JatekVezerlo {
     private final JatekAllapot allapot;
     private final Esemenyek esemenyek;
     private final Random veletlen;
-    private static final int[] RADIO_CSOKKENES = {4, 8, 12, 16};
+    private record Radiohir(int enyhules, String szoveg) {}
+
+    private static final Radiohir HELYREIGAZITAS = new Radiohir(10,
+            "A hírolvasó helyesbít: az erdészház tüze a kályhából pattant ki. Már nem gyanúsítják gyújtogatással a tábor lakóit.");
+    private static final Radiohir POSTAS = new Radiohir(13,
+            "Megszólal az eltűnt postás a rádióban. Elmondja, hogy épségben hazaért. Lefújták a keresést az erdőben.");
+    private static final Radiohir GYOGYSZERES_LADA = new Radiohir(13,
+            "A körzeti orvos üzeni: előkerült a hiányzó gyógyszeres láda. Visszavonták a tábor lakói ellen tett feljelentést.");
+    private static final Radiohir ATMENETI_AMNESZTIA = new Radiohir(30,
+            "A rádióban átmeneti amnesztiát hirdetnek a mecseki felkelőknek. A pécsi kórház kapujában félreáll az őr. „Gyertek csak beljebb” – int a nővér. Odabent az orvos mindenkit ellát.");
     private int befejezettNapok;
     private Napszak napszak = Napszak.REGGEL;
     private String reggeliHatas;
@@ -67,8 +76,18 @@ public final class JatekVezerlo {
 
     public String radiozik() {
         aktivMenetKell();
-        int csokkenes = RADIO_CSOKKENES[veletlen.nextInt(RADIO_CSOKKENES.length)];
-        return akcioUtan("Híreket kaptatok a rádión (−" + csokkenes + "). " + allapot.veszelytModosit(-csokkenes));
+        int dobas = veletlen.nextInt(100);
+        Radiohir hir;
+        if (dobas < 15) hir = HELYREIGAZITAS;
+        else if (dobas < 50) hir = POSTAS;
+        else if (dobas < 85) hir = GYOGYSZERES_LADA;
+        else hir = ATMENETI_AMNESZTIA;
+        String beszamolo = hir.szoveg() + "\n" + allapot.veszelytModosit(-hir.enyhules());
+        if (hir == ATMENETI_AMNESZTIA) {
+            allapot.csapatotMeggyogyit();
+            beszamolo += "\nA csapat minden tagjának életereje 100/100.";
+        }
+        return akcioUtan(beszamolo);
     }
 
     public String kezel(Csoporttag tag) {

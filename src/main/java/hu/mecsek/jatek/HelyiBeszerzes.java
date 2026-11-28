@@ -14,14 +14,19 @@ public final class HelyiBeszerzes extends BeszerzesiStrategia {
     }
 
     @Override
+    public String utleiras(JatekAllapot allapot) {
+        return "A helyi út biztonságos. Válassz, mit hozzatok vissza.";
+    }
+
+    @Override
     public String ajanlat(JatekAllapot allapot, Eroforras cel) {
-        return "Helyi beszerzés\n+" + hozam(allapot, cel) + " " + cel.nev() + ".";
+        return cel.mennyiseg(hozam(allapot, cel));
     }
 
     @Override
     public String beszerez(JatekAllapot allapot, Eroforras cel, RandomGenerator veletlen) {
         int mennyiseg = hozam(allapot, cel);
         allapot.keszletetNovel(cel, mennyiseg);
-        return "A táborba érkezett: " + mennyiseg + " " + cel.nev() + ".";
+        return "Ezzel tértetek vissza a táborba: " + cel.mennyiseg(mennyiseg) + ".";
     }
 }

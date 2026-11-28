@@ -11,6 +11,11 @@ public final class PecsiBeszerzout extends BeszerzesiStrategia {
     private static final int KIUGRO_VESZELY = 36;
     private static final int PLETYKA_ENYHITES = 10;
 
+    private int utVegsoVeszelye(int kezdeti, boolean kiugro, boolean pletyka) {
+        int vegso = Math.min(100, kezdeti + (kiugro ? KIUGRO_VESZELY : VESZELY_NOVEKEDES));
+        return pletyka ? Math.max(kezdeti, vegso - PLETYKA_ENYHITES) : vegso;
+    }
+
     private int hozam(JatekAllapot allapot, Eroforras cel) {
         boolean vanFelszereles = allapot.felszereles() > 0;
         if (cel == Eroforras.ELELEM) {
@@ -20,15 +25,25 @@ public final class PecsiBeszerzout extends BeszerzesiStrategia {
     }
 
     @Override
+    public String utleiras(JatekAllapot allapot) {
+        int veszely = allapot.veszely();
+        int szokasos = utVegsoVeszelye(veszely, false, false);
+        int pletykaval = utVegsoVeszelye(veszely, false, true);
+        int kiugro = utVegsoVeszelye(veszely, true, false);
+        String koltseg = allapot.felszereles() > 0
+                ? "Sikeres úton 1 egység felszerelést használtok el."
+                : "Felszerelés nélkül kevesebbet tudtok hazahozni.";
+        return "Sérülési esély fejenként: %s (sérülésenként −%d életerő).\n"
+                .formatted(allapot.pecsiSerulesEsely(), JatekAllapot.PECSI_SERULES)
+                + "Veszély az út végén (most %d, 100-nál elfognak):\n".formatted(veszely)
+                + "  Élelemért vagy gyógyszerért: %d pont, pletykával (45%%) %d.\n".formatted(szokasos, pletykaval)
+                + "  Felszerelésért: 70%% eséllyel %d pont, 30%% eséllyel %d.\n".formatted(szokasos, kiugro)
+                + koltseg + "\nMit hozzatok haza?";
+    }
+
+    @Override
     public String ajanlat(JatekAllapot allapot, Eroforras cel) {
-        String kockazat = cel == Eroforras.FELSZERELES
-                ? "Veszély: 70% eséllyel +18, 30% eséllyel +36."
-                : "Veszély: +18. Pletyka esélye: 45%, az út növekményéből legfeljebb −10.";
-        String ut = "Pécsi beszerzőút\n" + kockazat;
-        String ar = allapot.felszereles() > 0 ? " Útiköltség: 1 felszerelés." : "";
-        return ut + ar + "\nSérülés esélye fejenként: " + allapot.pecsiSerulesEsely()
-                + " (−" + JatekAllapot.PECSI_SERULES + " életerő).\nSikeres út hozama: +"
-                + hozam(allapot, cel) + " " + cel.nev() + ".";
+        return cel.mennyiseg(hozam(allapot, cel));
     }
 
     @Override
@@ -36,19 +51,19 @@ public final class PecsiBeszerzout extends BeszerzesiStrategia {
         int dobas = veletlen.nextInt(100);
         boolean kiugro = cel == Eroforras.FELSZERELES && dobas < 30;
         boolean pletyka = cel != Eroforras.FELSZERELES && dobas < 45;
-        int novekedes = Math.min(100 - allapot.veszely(), kiugro ? KIUGRO_VESZELY : VESZELY_NOVEKEDES);
-        int enyhites = pletyka ? Math.min(PLETYKA_ENYHITES, novekedes) : 0;
-        String esemeny = kiugro ? "A felszerelésút nagy feltűnést keltett. " : "";
-        if (pletyka) esemeny = "Pletyka Pécsről: az út veszélynövekedése " + enyhites + " ponttal kisebb. ";
-        String hatas = esemeny + allapot.veszelytModosit(novekedes - enyhites);
-        if (allapot.veszely() == 100) return hatas + " A csoportot elfogták.";
+        int kezdeti = allapot.veszely();
+        int vegso = utVegsoVeszelye(kezdeti, kiugro, pletyka);
+        String esemeny = kiugro ? "Feltűnést keltettetek a felszereléssel. " : "";
+        if (pletyka) esemeny = "Útközben hasznos hírt hallottatok. ";
+        String hatas = esemeny + allapot.veszelytModosit(vegso - kezdeti);
+        if (allapot.veszely() == 100) return hatas;
         String serulesek = allapot.pecsiSerulesek(veletlen);
         if (allapot.csapatLetszama() == 0) return hatas + "\n" + serulesek + "\nSenki sem tért vissza Pécsről.";
         int mennyiseg = hozam(allapot, cel);
         boolean fizetett = allapot.felszerelestFelhasznal();
         allapot.keszletetNovel(cel, mennyiseg);
-        String ar = fizetett ? " Az útra elhasználtatok 1 felszerelést." : "";
-        return "Pécsről megérkezett: " + mennyiseg + " " + cel.nev() + "." + ar + "\n" + hatas
+        String ar = fizetett ? "\nAz úton elhasználtatok 1 egység felszerelést." : "";
+        return "Ezt hoztátok Pécsről: " + cel.mennyiseg(mennyiseg) + "." + ar + "\n" + hatas
                 + "\n" + serulesek;
     }
 }

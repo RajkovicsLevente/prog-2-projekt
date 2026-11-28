@@ -15,23 +15,23 @@ class NehezsegTest {
 
     @Test
     void egyeniAdagSerultNapokEsTeljesGyogyulas() {
-        Csoporttag balint = a.tagok().get(0);
-        Csoporttag feri = a.tagok().get(2);
-        a.estiElszamolas(Set.of(balint));
+        Csoporttag ferenc = a.tagok().get(0);
+        Csoporttag sandor = a.tagok().get(2);
+        a.estiElszamolas(Set.of(ferenc));
         assertEquals(17, a.elelem());
-        assertEquals(66, balint.moral());
-        assertEquals(48, feri.moral());
+        assertEquals(66, ferenc.moral());
+        assertEquals(48, sandor.moral());
         a.estiElszamolas(Set.of());
-        assertEquals(44, feri.moral());
-        assertEquals(2, feri.serultNapok());
-        a.kezel(feri);
-        assertEquals(0, feri.serultNapok());
+        assertEquals(44, sandor.moral());
+        assertEquals(2, sandor.serultNapok());
+        a.kezel(sandor);
+        assertEquals(0, sandor.serultNapok());
         a.estiElszamolas(Set.of());
-        assertEquals(44, feri.moral());
-        a.laz(feri);
+        assertEquals(44, sandor.moral());
+        a.laz(sandor);
         a.estiElszamolas(Set.of());
-        assertEquals(42, feri.moral());
-        assertEquals(1, feri.serultNapok());
+        assertEquals(42, sandor.moral());
+        assertEquals(1, sandor.serultNapok());
     }
 
     @Test
@@ -53,9 +53,9 @@ class NehezsegTest {
 
     @Test
     void arulasEgyszerNovelVeszelytEsATavozoNemFogyaszt() {
-        Csoporttag balint = a.tagok().get(0);
+        Csoporttag ferenc = a.tagok().get(0);
         a.moraltModosit(-47);
-        a.estiElszamolas(Set.of(balint));
+        a.estiElszamolas(Set.of(ferenc));
         a.moraltModosit(-1);
         assertEquals(1, a.csapatLetszama());
         assertEquals(85, a.veszely());
@@ -71,7 +71,7 @@ class NehezsegTest {
         assertEquals(keszlet - 1, a.elelem());
         assertEquals(85, a.veszely());
         assertEquals(0, tavozo.moral());
-        assertEquals(balint.moral(), a.atlagMoral());
+        assertEquals(ferenc.moral(), a.atlagMoral());
     }
 
     private Random adottDobas(int dobas) {
@@ -120,18 +120,44 @@ class NehezsegTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"0,4","1,8","2,12","3,16"})
-    void radioEgyNapszakotFogyasztEsMindenReggelEnyhulAVeszely(int dobas, int enyhules) {
+    @CsvSource({"0,10,erdészház", "14,10,erdészház", "15,13,postás", "49,13,postás",
+            "50,13,gyógyszeres láda", "84,13,gyógyszeres láda", "85,30,átmeneti amnesztiát", "99,30,átmeneti amnesztiát"})
+    void radioEgyNapszakotFogyasztEsMindenReggelEnyhulAVeszely(int dobas, int enyhules, String hir) {
         JatekVezerlo j = new JatekVezerlo(szakmak, adottDobas(dobas));
         assertEquals(7, j.allapot().veszely());
         j.allapot().veszelytModosit(40);
-        j.radiozik();
+        String adas = j.radiozik();
+        assertTrue(adas.contains(hir));
+        for (Csoporttag tag : j.allapot().tagok()) {
+            assertEquals(enyhules == 30 ? 100 : 80, tag.eletero());
+        }
         assertEquals(47 - enyhules, j.allapot().veszely());
         assertEquals(Napszak.DELUTAN, j.napszak());
         j.pihen(); j.pihen(); j.vacsora(Set.of());
         assertEquals(44 - enyhules, j.allapot().veszely());
-        j.allapot().veszelytModosit(-100);
-        j.radiozik();
+        j.allapot().veszelytModosit(3 - j.allapot().veszely());
+        assertTrue(j.radiozik().contains("Veszély: 3 → 0/100."));
         assertEquals(0, j.allapot().veszely());
+    }
+
+    @Test
+    void amnesztiaIdejenCsakATaborbanMaradtakGyogyulnak() {
+        var jatek = new JatekVezerlo(szakmak, adottDobas(85));
+        var allapot = jatek.allapot();
+        var tagok = allapot.tagok();
+        var halott = tagok.get(2);
+        var tavozo = tagok.get(3);
+        while (halott.eletbenVan()) allapot.laz(halott);
+        allapot.moraltModosit(-47);
+        allapot.estiElszamolas(Set.of(tagok.get(0), tagok.get(1)));
+        allapot.moraltModosit(-1);
+        assertFalse(tavozo.csapatbanVan());
+        int gyogyszer = allapot.gyogyszer();
+        jatek.radiozik();
+        assertEquals(List.of(100, 100, 0, 80), tagok.stream().map(Csoporttag::eletero).toList());
+        assertEquals(0, tagok.get(0).serultNapok());
+        assertEquals(0, tagok.get(1).serultNapok());
+        assertEquals(2, allapot.csapatLetszama());
+        assertEquals(gyogyszer, allapot.gyogyszer());
     }
 }

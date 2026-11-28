@@ -22,28 +22,28 @@ class JatekmenetTest {
         assertEquals(0, a.elelem());
         assertEquals(48, a.atlagMoral());
         assertTrue(a.tagok().stream().allMatch(t -> t.eletero() == 70));
-        Csoporttag feri = a.tagok().get(2);
-        for (int i = 0; i < 7; i++) a.laz(feri);
-        assertFalse(feri.eletbenVan());
-        assertFalse(a.kezelhetoTagok().contains(feri));
-        assertThrows(IllegalArgumentException.class, () -> a.kezel(feri));
+        Csoporttag sandor = a.tagok().get(2);
+        for (int i = 0; i < 7; i++) a.laz(sandor);
+        assertFalse(sandor.eletbenVan());
+        assertFalse(a.kezelhetoTagok().contains(sandor));
+        assertThrows(IllegalArgumentException.class, () -> a.kezel(sandor));
         assertEquals(2, a.gyogyszer());
         a.estiElszamolas(Set.of());
         assertEquals(55, a.tagok().get(0).eletero());
-        assertEquals(0, feri.eletero());
+        assertEquals(0, sandor.eletero());
     }
 
     @Test
     void beteglistaStabilEsGyogyszerhianyNemVisziTovabbANapot() {
         JatekVezerlo j = new JatekVezerlo(szakmak, new Random(1));
         JatekAllapot a = j.allapot();
-        Csoporttag feri = a.tagok().get(2);
-        a.laz(feri);
-        assertEquals(List.of(feri, a.tagok().get(0), a.tagok().get(1), a.tagok().get(3)), a.kezelhetoTagok());
-        j.kezel(feri);
-        assertEquals(95, feri.eletero());
-        j.kezel(feri);
-        assertEquals(100, feri.eletero());
+        Csoporttag sandor = a.tagok().get(2);
+        a.laz(sandor);
+        assertEquals(List.of(sandor, a.tagok().get(0), a.tagok().get(1), a.tagok().get(3)), a.kezelhetoTagok());
+        j.kezel(sandor);
+        assertEquals(95, sandor.eletero());
+        j.kezel(sandor);
+        assertEquals(100, sandor.eletero());
         assertThrows(NincsGyogyszerException.class, () -> j.kezel(a.tagok().get(0)));
         assertEquals(Napszak.ESTE, j.napszak());
         assertEquals(1, j.nap());

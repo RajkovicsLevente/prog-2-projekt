@@ -9,7 +9,7 @@ import java.util.Random;
 
 enum VeletlenEsemeny {
     ALMA(true, "Ráncos almák",
-            "Egy asszony szatyor almát hagy az asztalon. „A foltosakat egyétek először.”"),
+            "Egy asszony egy szatyor almát hagy az asztalon. „A foltosakat egyétek először.”"),
     KABAT(true, "A kabátbélés",
             "Kabátfoltozás közben egy bontatlan gyógyszeres tasak kerül elő a bélésből. A felirat még olvasható."),
     LAMPA(true, "A lámpa",
@@ -17,11 +17,11 @@ enum VeletlenEsemeny {
     DAL(true, "A hiányzó strófa",
             "A dal eddig a második sornál mindig elakadt. Ma végre eszébe jut valakinek a folytatás."),
     LAZ(false, "Láz",
-            "[Név] délben félretolja a bögréjét. Mire valaki a homlokához ér, már a pokrócot is magára húzta."),
+            "[Név] délben félretolja a bögréjét. Magára húzza a pokrócot. Mikor megtapintjátok a homlokát, szinte éget."),
     ZSAK(false, "A zsák szája",
             "Kicsúszik a zsák madzagja. Mire megfogjátok, egy marék dara már a sárban van."),
     FAZEK(false, "Repedt fazék",
-            "A fazék alján hajszálrepedés fut végig. Akkor látni igazán, amikor az alján gyöngyözni kezd a víz."),
+            "A fazék alján hajszálrepedés fut végig. Mire megtöltitek vízzel, már tócsa gyűlik alatta."),
     ALOM(false, "Rossz álom",
             "A reggeli után a megkezdett mondatok újra meg újra félbeszakadnak. Az éjszaka még ott ül az asztalnál.");
 

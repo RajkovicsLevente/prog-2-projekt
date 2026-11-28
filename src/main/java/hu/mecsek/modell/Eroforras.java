@@ -10,4 +10,8 @@ public enum Eroforras {
     }
 
     public String nev() { return nev; }
+
+    public String mennyiseg(int darab) {
+        return darab + (this == FELSZERELES ? " egység " : " adag ") + nev;
+    }
 }

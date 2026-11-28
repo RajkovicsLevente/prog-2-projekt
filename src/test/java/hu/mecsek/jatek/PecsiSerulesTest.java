@@ -40,13 +40,13 @@ class PecsiSerulesTest {
     @ParameterizedTest
     @EnumSource(Eroforras.class)
     void aCelValasztasaUtanMindenTagKulonDobAzIndulasiEselyre(Eroforras cel) {
-        assertTrue(ut.ajanlat(allapot, cel).contains("20,0%"));
+        assertTrue(ut.utleiras(allapot).contains("20,0%"));
         ut.beszerez(allapot, cel, utDobasai(199, 200, 0, 999));
         assertEquals(List.of(60, 80, 60, 80), eleterok());
         var ujUt = new PecsiBeszerzout();
         assertEquals("20,0%", allapot.pecsiSerulesEsely());
         allapot.pecsiSerulesEselytNovel();
-        assertTrue(ujUt.ajanlat(allapot, cel).contains("24,5%"));
+        assertTrue(ujUt.utleiras(allapot).contains("24,5%"));
         ujUt.beszerez(allapot, cel, utDobasai(245, 244, 999, 0));
         assertEquals(List.of(60, 60, 60, 60), eleterok());
         assertEquals("24,5%", allapot.pecsiSerulesEsely());
@@ -75,8 +75,8 @@ class PecsiSerulesTest {
 
     @Test
     void azUtonElvesztettTarsCsakAKovetkezoUtDobasaitKonnyiti() {
-        Csoporttag balint = allapot.tagok().get(0);
-        while (balint.eletero() > 20) allapot.laz(balint);
+        Csoporttag ferenc = allapot.tagok().get(0);
+        while (ferenc.eletero() > 20) allapot.laz(ferenc);
         ut.beszerez(allapot, ELELEM, utDobasai(0, 199, 200, 999));
         assertEquals(List.of(0, 60, 80, 80), eleterok());
         assertEquals("10,0%", allapot.pecsiSerulesEsely());

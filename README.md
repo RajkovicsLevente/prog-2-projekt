@@ -4,15 +4,23 @@ Magyar nyelvű, konzolos történelmi túlélőjáték Java 17-hez. A játékos 
 
 ## Egy menet
 
-A cél, hogy a tizedik estére legalább egy ember a csapatban maradjon, és a veszély 100 alatt maradjon. Induláskor négy foglalkozást választasz. Az alap 10 élelem, 2 gyógyszer és 2 felszerelés. A pék +3 élelmet, az ápoló +1 gyógyszert, a szerelő +1 felszerelést hoz. A bónuszok összeadódnak.
+A tizedik vacsora után legalább egy embernek a táborban kell maradnia. Ha a veszély eléri a 100-at, a csapatot elfogják. Ferenc, József, Sándor és Ottó kezdetben fejenként 80 életerővel és 50 morállal rendelkezik. Mindegyiküknek te választasz foglalkozást. A közös kezdőkészlet 10 adag élelem, 2 adag gyógyszer és 2 egység felszerelés. Minden pék további 3 adag élelmet, minden ápoló 1 adag gyógyszert, minden szerelő 1 egység felszerelést hoz.
 
-Mindenki 80 életerővel és 50 morállal indul. Reggel, délután és este egy-egy akcióra van idő. Pihenéssel minden jelen lévő társ 3 morált nyer. A helyi élelembeszerzés 3 adagot hoz, 40 alatti csapatátlagnál 2-t. Beszerzésnél kiválaszthatod az erőforrást, és előre látod a hozamot és az út költségét. Egy adag gyógyszer egy élő társ életerejét legfeljebb 25-tel javítja. A beteglistán a legsürgősebb eset áll legfelül.
+Reggel, délután és este egy-egy akciót választhatsz.
 
-Minden reggel egy füzetbejegyzéssel indul. A 2., 4., 6. és 8. nap reggeli akciója után összesen két kedvező és két kedvezőtlen esemény történik. Vacsorához minden jelen lévő társ egy alapadagot igényel. A szabad készletből név szerint adhatsz még egy adagot (+18 egyéni morál). Hiányzó alapadagonként minden jelen lévő tag 5 életerőt veszít. Az első sérülten töltött este 2, a második 4, a harmadik 6 morálpontba kerül, és így tovább. A teljes gyógyulás újraindítja a számlálót. Nulla életerőnél a tag meghal, nulla morálnál végleg elhagyja a csapatot és feladja a társait (+25 veszély).
+| Akció | Hatás |
+|---|---|
+| Pihenés | Minden táborban maradt társ 3 morálpontot nyer, legfeljebb 100-ig. |
+| Helyi beszerzés | Biztonságos úton 3 adag élelmet, 1 adag gyógyszert vagy 1 egység felszerelést hozhattok. Ha az átlagos morál 40 alá esik, csak 2 adag élelem jut. |
+| Pécsi beszerzőút | Felszerelés nélkül 6 adag élelmet, 2 adag gyógyszert vagy 2 egység felszerelést hozhattok haza. Ha van felszerelésetek, sikeres úton 1 egység elfogy, cserébe 8 adag élelmet, 3 adag gyógyszert vagy 3 egység felszerelést tudtok hazahozni. |
+| Gyógyítás | Egy adag gyógyszer egy társ életerejét legfeljebb 25 ponttal növeli, maximum 100-ig. A listában a legsérültebb társ áll elöl. |
+| Rádióhallgatás | A helyreigazítás 10 ponttal (15%), a postás és az orvos híre 13 ponttal (egyenként 35%), az átmeneti amnesztia 30 ponttal (15%) csökkenti a veszélyt. Az amnesztia idején a pécsi kórházban minden táborban maradt társ 100 életerőre gyógyul, gyógyszer felhasználása nélkül. A veszély legalacsonyabb értéke 0. Reggelente magától is 3 ponttal csökken. |
 
-Minden reggel 3 ponttal csökken a veszély. Az ötödik akció a rádiós információszerzés, amely egy napszakba kerül, és azonos eséllyel 4, 8, 12 vagy 16 pontot von le. Pécsen a felszerelés beszerzése 70% eséllyel +18, 30% eséllyel +36 veszéllyel jár. Élelemért vagy gyógyszerért indulva az alap +18, de 45% eséllyel pletykát hallotok. Ekkor legfeljebb 10 pontot enged az út tényleges veszélynövekedéséből. Az elfogásról az így kapott végső érték dönt.
+**A pécsi út.** A menü a készletek előtt egyszer mutatja az aktuális fejenkénti sérülési esélyt. Minden résztvevő külön megsérülhet, egy sérülés 20 életerőpontba kerül. Az esély kezdetben 20%, a második naptól reggelente 4,5 százalékponttal nő. Minden halál vagy végleges távozás 10 százalékponttal csökkenti a következő útra érvényes esélyt. Ha senki sem tér vissza, a tábor nem kap utánpótlást.
 
-Pécsen minden jelen lévő társnál külön sorsoljuk a sérülést. Egy sérülés 20 életerőbe kerül. Az első napon fejenként 20% az esély. A második naptól minden reggel egyszer 4,5 százalékponttal nő, függetlenül az utak számától. Minden halál vagy végleges távozás azonnal 10 százalékponttal csökkenti az aktuális esélyt, a táborban is. Ha az első nap reggeli útján meghal egy társ, a többieknél arra az útra még a 20% érvényes. Egy újabb úton aznap már 10%, másnap reggel pedig 14,5% a sérülés esélye.
+Élelemért vagy gyógyszerért indulva a veszély 18 ponttal nőne, legfeljebb 100-ig. Az utak 45%-ában hasznos hírt hallotok, amely legfeljebb 10 pontot levon ebből a növekedésből. Felszerelésért indulva 70% eséllyel 18, 30% eséllyel 36 ponttal nő a veszély. A menü minden készlettípushoz előre megmutatja a lehetséges végértékeket.
+
+**A táborban.** Minden reggel egy füzetbejegyzéssel indul. A 2., 4., 6. és 8. napon a reggeli döntés után egy-egy esemény történik, a teljes menet során két kedvező és két kedvezőtlen. Vacsorára fejenként egy adag étel kell. Minden hiányzó adag miatt minden jelen lévő társ 5 életerőpontot veszít. Ha marad étel az alapadagokon felül, egy-egy társnak adhatsz pótadagot, ami 18 morálpontot ér. Aki egymás után több estét tölt sérülten, az első este 2, a másodikon 4, a harmadikon 6 morálpontot veszít, és így tovább. Teljes gyógyuláskor a sorozat véget ér. Nulla életerőnél a társ meghal. Nulla morálnál elhagyja a tábort, és 25 ponttal növeli a veszélyt.
 
 ## Megnyitás IntelliJ IDEA-ban
 
@@ -30,7 +38,7 @@ mvn package
 java -jar target/mecseki-lathatatlanok-0.1.0-SNAPSHOT.jar
 ```
 
-**Próbamenet.** Válaszd az **1. Új játék** pontot, a **2. Tovább a foglalkozásokhoz** lehetőséget, majd sorban a pék, ápoló, szerelő és pék szakmákat. Az első reggelen válaszd a **2. Helyi beszerzés** akciót, majd az **1. élelem** célt. Az élelem 16-ról 19-re nő, a veszély 7 marad. Délután egy kezeléssel már teljesen felépülhet az egyik társ. Este a vacsoránál hasonlítsd össze a sérült és az egészséges tag morálváltozását. Menet közben a **0** és a megerősítés félbehagyja a játékot.
+**Próbamenet.** Válaszd az **1. Új játék** pontot, a **2. Tovább a foglalkozásokhoz** lehetőséget, majd sorban a pék, ápoló, szerelő és pék szakmákat. Az első reggelen válaszd a **2. Helyi beszerzés** akciót, majd az **[1] 3 adag élelem** lehetőséget. Az élelem 16-ról 19-re nő, a veszély 7 marad. Délután egy kezeléssel már teljesen felépülhet az egyik társ. Este a vacsoránál hasonlítsd össze a sérült és az egészséges tag morálváltozását. Az akciómenüben a **0** gombbal, majd megerősítéssel hagyhatod félbe a menetet.
 
 ## Felépítés
 
