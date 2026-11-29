@@ -11,19 +11,19 @@ enum VeletlenEsemeny {
     ALMA(true, "Ráncos almák",
             "Egy asszony egy szatyor almát hagy az asztalon. „A foltosakat egyétek először.”"),
     KABAT(true, "A kabátbélés",
-            "Kabátfoltozás közben egy bontatlan gyógyszeres tasak kerül elő a bélésből. A felirat még olvasható."),
+            "Kabátfoltozás közben egy bontatlan gyógyszeres tasak kerül elő a zsebéből."),
     LAMPA(true, "A lámpa",
-            "Valaki addig igazgatja a lámpa érintkezőjét, amíg kigyullad. Most először a füzet apró betűit is el lehet olvasni."),
+            "Valaki addig igazgatja a lámpa érintkezőjét, amíg az kigyullad. Most először a füzet apró betűit is el lehet olvasni."),
     DAL(true, "A hiányzó strófa",
             "A dal eddig a második sornál mindig elakadt. Ma végre eszébe jut valakinek a folytatás."),
     LAZ(false, "Láz",
             "[Név] délben félretolja a bögréjét. Magára húzza a pokrócot. Mikor megtapintjátok a homlokát, szinte éget."),
     ZSAK(false, "A zsák szája",
-            "Kicsúszik a zsák madzagja. Mire megfogjátok, egy marék dara már a sárban van."),
+            "Kicsúszik a zsák madzagja. Mire megfogjátok, három marék liszt már a sárban van."),
     FAZEK(false, "Repedt fazék",
             "A fazék alján hajszálrepedés fut végig. Mire megtöltitek vízzel, már tócsa gyűlik alatta."),
     ALOM(false, "Rossz álom",
-            "A reggeli után a megkezdett mondatok újra meg újra félbeszakadnak. Az éjszaka még ott ül az asztalnál.");
+            "A reggeli után a megkezdett mondatok újra meg újra félbeszakadnak. Az üldözési mánia még ott ül az asztalnál.");
 
     private final boolean kedvezo;
     private final String cim;

@@ -8,7 +8,7 @@ import java.util.random.RandomGenerator;
 public final class PecsiBeszerzout extends BeszerzesiStrategia {
     private static final int VESZELY_NOVEKEDES = 18;
 
-    private static final int KIUGRO_VESZELY = 36;
+    private static final int KIUGRO_VESZELY = 38;
     private static final int PLETYKA_ENYHITES = 10;
 
     private int utVegsoVeszelye(int kezdeti, boolean kiugro, boolean pletyka) {
@@ -27,17 +27,19 @@ public final class PecsiBeszerzout extends BeszerzesiStrategia {
     @Override
     public String utleiras(JatekAllapot allapot) {
         int veszely = allapot.veszely();
-        int szokasos = utVegsoVeszelye(veszely, false, false);
-        int pletykaval = utVegsoVeszelye(veszely, false, true);
-        int kiugro = utVegsoVeszelye(veszely, true, false);
+        String szokasos = JatekAllapot.veszelyValtozasLeirasa(veszely, utVegsoVeszelye(veszely, false, false));
+        String pletykaval = JatekAllapot.veszelyValtozasLeirasa(veszely, utVegsoVeszelye(veszely, false, true));
+        String kiugro = JatekAllapot.veszelyValtozasLeirasa(veszely, utVegsoVeszelye(veszely, true, false));
         String koltseg = allapot.felszereles() > 0
                 ? "Sikeres úton 1 egység felszerelést használtok el."
                 : "Felszerelés nélkül kevesebbet tudtok hazahozni.";
         return "Sérülési esély fejenként: %s (sérülésenként −%d életerő).\n"
                 .formatted(allapot.pecsiSerulesEsely(), JatekAllapot.PECSI_SERULES)
-                + "Veszély az út végén (most %d, 100-nál elfognak):\n".formatted(veszely)
-                + "  Élelemért vagy gyógyszerért: %d pont, pletykával (45%%) %d.\n".formatted(szokasos, pletykaval)
-                + "  Felszerelésért: 70%% eséllyel %d pont, 30%% eséllyel %d.\n".formatted(szokasos, kiugro)
+                + "Ha a veszély eléri a 100-at, elfognak benneteket.\n"
+                + "Élelemért vagy gyógyszerért:\n"
+                + "  55%% – %s\n  45%% (hasznos hír) – %s\n".formatted(szokasos, pletykaval)
+                + "Felszerelésért:\n"
+                + "  70%% – %s\n  30%% (feltűnést keltetek) – %s\n".formatted(szokasos, kiugro)
                 + koltseg + "\nMit hozzatok haza?";
     }
 

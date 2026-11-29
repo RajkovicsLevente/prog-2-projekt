@@ -55,6 +55,27 @@ class KonzolMenuTest {
     }
 
     @Test
+    void napszakonkentFrissulANevsorEsAPecsiAjanlat() {
+        String szoveg = menet("1\n2\n1\n1\n1\n1\n3\n1\n3\n1\n4\n1\n");
+        String[] napszakok = szoveg.split("== 1\\. nap – ");
+        assertEquals(5, napszakok.length);
+        for (int i = 1; i <= 4; i++) {
+            String szakasz = napszakok[i];
+            int nevsor = szakasz.indexOf("== A csapat ");
+            int tabor = szakasz.indexOf("== A tábor állapota ");
+            assertTrue(nevsor >= 0 && nevsor < tabor);
+            var sorok = szakasz.substring(nevsor, tabor).lines().map(String::strip).toList();
+            for (String nev : List.of("Ferenc", "József", "Sándor", "Ottó")) {
+                assertTrue(sorok.stream().anyMatch(s -> s.startsWith(nev + " ")));
+            }
+            String ferenc = sorok.stream().filter(s -> s.startsWith("Ferenc ")).findFirst().orElseThrow();
+            assertTrue(ferenc.contains(i == 4 ? "100/100" : "80/100"));
+        }
+        assertTrue(napszakok[1].contains("8 adag élelem, 3 adag gyógyszer vagy 3 egység felszerelés"));
+        assertTrue(napszakok[3].contains("6 adag élelem, 2 adag gyógyszer vagy 2 egység felszerelés"));
+    }
+
+    @Test
     void mindenkinekKulonValaszthatoAVacsoraja() {
         String szoveg = menet("1\n2\n1\n1\n1\n1\n5\n1\n1\n2\n1\n1\n1\n0\n1\n0\n");
         assertTrue(szoveg.contains("Aki pótadagot kap, 18 morálpontot nyer."));

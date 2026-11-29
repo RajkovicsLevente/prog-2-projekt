@@ -66,7 +66,8 @@ public final class KonzolMenu {
                       [1] Új játék
                       [2] Ranglista
                       [3] Játékszabályok
-                      [0] Kilépés""".indent(2));
+                      [0] Kilépés
+                      (Complementary zene shuffleön érdemes hallgatni: https://open.spotify.com/playlist/6WPRztbO5zNPJBdV14YAva?si=09c64799cc5545d9)""".indent(2));
             switch (valasztas(0, 3)) {
                 case 1 -> ujJatek();
                 case 2 -> ranglistatMutat();
@@ -107,7 +108,8 @@ public final class KonzolMenu {
                   A helyi út biztonságos. Pécsről több készletet hozhattok,
                   de nőhet a veszély, és bárki megsérülhet.
                   Pihenéssel a csapat morálját, gyógyszerrel egy társ életerejét
-                  javíthatod. A veszély reggelente 3 ponttal csökken.
+                  javíthatod. A veszély kezdetben 10 pont. A második naptól
+                  minden reggel 3 ponttal csökken, legfeljebb nulláig.
                   Rádióhallgatással tovább csökkentheted. Ha átmeneti amnesztiát
                   hirdetnek, a pécsi kórházban minden sérült társatok felgyógyul.
 
@@ -162,10 +164,10 @@ public final class KonzolMenu {
                 szakasz(cim + " – " + jatek.jelenet().cim());
                 beszamolotMutat(jatek.jelenet().szoveg());
                 if (!jatek.reggeliHatas().isEmpty()) beszamolotMutat(jatek.reggeliHatas());
-                nevsor(jatek.allapot());
             } else {
                 szakasz(cim);
             }
+            nevsor(jatek.allapot());
             keszletetMutat(jatek.allapot());
             List<Csoporttag> elok = jatek.allapot().tagok().stream().filter(Csoporttag::eletbenVan).toList();
             String valasz = jatek.napszak() == Napszak.VACSORA ? vacsoratValaszt(jatek) : akciotValaszt(jatek);
@@ -227,16 +229,21 @@ public final class KonzolMenu {
     }
 
     private String akciotValaszt(JatekVezerlo jatek) {
+        PecsiBeszerzout pecsiUt = new PecsiBeszerzout();
+        JatekAllapot allapot = jatek.allapot();
         while (true) {
             szakasz("Mit tesztek?");
             szoveg("""
                       [1] Pihenés – fejenként +%d morál
                       [2] Helyi beszerzés – kisebb utánpótlás, biztonságos út
-                      [3] Pécsi beszerzőút – több utánpótlás, kockázatos út
+                      [3] Pécsi beszerzőút – kockázatos út
+                          Sikeres úton hazahozható: %s, %s vagy %s.
                       [4] Gyógyítás – 1 adag gyógyszerért legfeljebb +25 életerő egy társnak
                       [5] Rádióhallgatás – 10 vagy 13 ponttal csökken a veszély.
                           Átmeneti amnesztia esetén (15%%) 30 ponttal csökken, és mindenki felgyógyul.
-                      [0] Menet félbehagyása""".formatted(JatekVezerlo.PIHENES_MORAL).indent(2));
+                      [0] Menet félbehagyása""".formatted(JatekVezerlo.PIHENES_MORAL,
+                    pecsiUt.ajanlat(allapot, Eroforras.ELELEM), pecsiUt.ajanlat(allapot, Eroforras.GYOGYSZER),
+                    pecsiUt.ajanlat(allapot, Eroforras.FELSZERELES)).indent(2));
             int valasz = valasztas(0, 5);
             switch (valasz) {
                 case -1 -> { return null; }
@@ -251,7 +258,7 @@ public final class KonzolMenu {
                     return jatek.radiozik();
                 }
                 case 2, 3 -> {
-                    BeszerzesiStrategia ut = valasz == 2 ? new HelyiBeszerzes() : new PecsiBeszerzout();
+                    BeszerzesiStrategia ut = valasz == 2 ? new HelyiBeszerzes() : pecsiUt;
                     Eroforras[] celok = Eroforras.values();
                     szakasz(valasz == 2 ? "Helyi beszerzés" : "Pécsi beszerzőút");
                     rajz(valasz == 2 ? KarakterRajzok.ERDO : KarakterRajzok.PECS);
@@ -323,7 +330,7 @@ public final class KonzolMenu {
         szakasz(e.gyozelem() ? "Győzelem" : "Vereség");
         rajz(KarakterRajzok.FUZET);
         if (e.gyozelem()) {
-            beszamolotMutat("A tizedik estét " + e.elok() + " ember érte meg. Beírod a számot. Alatta ott vannak a nevek.");
+            beszamolotMutat("A tizedik estét " + e.elok() + " ember érte meg. Beírod a számot. Alatta ott vannak a nevek. Kiadtok egy nyugodt sóhajt és megindultok a város felé.");
             szoveg("  " + jatek.allapot().tagok().stream().filter(Csoporttag::csapatbanVan)
                     .map(Csoporttag::nev).collect(Collectors.joining(", ")));
         } else if (e.elok() == 0) {

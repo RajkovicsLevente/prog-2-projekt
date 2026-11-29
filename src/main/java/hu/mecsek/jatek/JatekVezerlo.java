@@ -18,11 +18,11 @@ public final class JatekVezerlo {
     private record Radiohir(int enyhules, String szoveg) {}
 
     private static final Radiohir HELYREIGAZITAS = new Radiohir(10,
-            "A hírolvasó helyesbít: az erdészház tüze a kályhából pattant ki. Már nem gyanúsítják gyújtogatással a tábor lakóit.");
+            "A hírolvasó helyesbít: az erdészház tüze a kályhából pattant ki. Már nem gyanúsítják gyújtogatással a partizánokat.");
     private static final Radiohir POSTAS = new Radiohir(13,
             "Megszólal az eltűnt postás a rádióban. Elmondja, hogy épségben hazaért. Lefújták a keresést az erdőben.");
     private static final Radiohir GYOGYSZERES_LADA = new Radiohir(13,
-            "A körzeti orvos üzeni: előkerült a hiányzó gyógyszeres láda. Visszavonták a tábor lakói ellen tett feljelentést.");
+            "A körzeti orvos üzeni: előkerült a hiányzó gyógyszeres láda. Már nem gyanúsítják a partizánokat.");
     private static final Radiohir ATMENETI_AMNESZTIA = new Radiohir(30,
             "A rádióban átmeneti amnesztiát hirdetnek a mecseki felkelőknek. A pécsi kórház kapujában félreáll az őr. „Gyertek csak beljebb” – int a nővér. Odabent az orvos mindenkit ellát.");
     private int befejezettNapok;
@@ -37,7 +37,7 @@ public final class JatekVezerlo {
         allapot = new JatekAllapot(foglalkozasok);
         this.veletlen = veletlen;
         esemenyek = new Esemenyek(veletlen);
-        reggeltKezd();
+        reggeliHatas = jelenet().alkalmaz(allapot);
     }
 
     public JatekAllapot allapot() {
@@ -124,8 +124,8 @@ public final class JatekVezerlo {
     }
 
     private void reggeltKezd() {
-        if (nap() > 1) allapot.pecsiSerulesEselytNovel();
-        String csokkenes = "Reggeli enyhülés. " + allapot.veszelytModosit(-3);
+        allapot.pecsiSerulesEselytNovel();
+        String csokkenes = allapot.veszelytModosit(-3);
         String tortenet = jelenet().alkalmaz(allapot);
         reggeliHatas = tortenet.isEmpty() ? csokkenes : csokkenes + "\n" + tortenet;
     }

@@ -31,7 +31,7 @@ A bevezetőt követő Enter vagy az átugrás után a négy tag foglalkozásvál
 
 **Befejezések** (a szögletes zárójelek közötti adatot a program helyettesíti):
 
-- Győzelem: „A tizedik estét [N] ember érte meg. Beírod a számot. Alatta ott vannak a nevek.” A következő sorban jelenjen meg az életben maradt tagok neve.
+- Győzelem: „A tizedik estét [N] ember érte meg. Beírod a számot. Alatta ott vannak a nevek. Kiadtok egy nyugodt sóhajt és megindultok a város felé.” A következő sorban jelenjen meg az életben maradt tagok neve.
 - Vereség 100-as veszélynél: „A füzet az asztalon marad. A csoportot elfogták.” A csapatban maradt emberek tényleges száma kerül az eredménybe.
 - Vereség, ha mindenki meghalt vagy távozott: „Senki sem maradt a csapatban. A füzet következő lapja üresen marad.”
 
@@ -44,14 +44,14 @@ Minden elért napon pontosan egyszer, reggel, az első választás előtt kell k
 | Nap | Cím | A játékosnak megjelenő szöveg | Hatás |
 |---|---|---|---|
 | 1. | Névsor | Ferenc a füzet első lapjára írja: József, Sándor, Ottó. A saját nevét majdnem elfelejti. A négy név alá odakerül az első dátum. | Nincs. |
-| 2. | A villamosjegy | A második laphoz pécsi villamosjegy tapad. A hátoldalán József kézírása: „Akkor még hazavitt a villamos.” | Nincs. |
+| 2. | A villamosjegy | Egy régi napilap második lapjához pécsi villamosjegy tapad. A hátoldalán József kézírása: „Akkor még hazavitt a villamos.” | Nincs. |
 | 3. | Az alsó polc | Éjjel beázott a kamra. Az alsó polcon a kétszersült csomagolópapírja a deszkához tapadt. Félreteszitek, ami száraz maradt. | Élelem −2 adag, legalább 0 marad. |
-| 4. | A pék receptje | Az öreg pék beköszön. A füzetben meglátja a „vasárnapi leves” feliratot, ceruzát kér, és a recept alá firkantja: „A galuskát kisebbre! Megdagad.” A nevét nem teszi oda. | Nincs. |
-| 5. | A kék pulóver | Egy pécsi asszony összehajtott cédulát tesz az asztalra. „Elkészült a kék pulóvered. Anyád.” Az asszony megígéri, hogy két nap múlva visszajön a válaszért. | Morál +8. |
-| 6. | Négy szó | A cédula mellett egy kitépett füzetlap fekszik. Négy szó áll rajta: „Jó lesz. Köszönöm, anyám.” Valaki már összehajtotta, hogy borítékba férjen. | Nincs. |
-| 7. | Az üres hely | Az asszony mára ígérte, hogy visszajön a válaszért. A megbeszélt idő elmúlt. A pad üres, az összehajtott lap még mindig ott fekszik a szélén. | Morál −8. |
+| 4. | A pék receptje | Az öreg pék beköszön. A füzetben meglátja a „vasárnapi leves” feliratot, ceruzát kér, és a recept alá firkantja: „A galuskát kisebbre! Majd hagyjátok megdagadni.” | Nincs. |
+| 5. | A kék pulóver | Egy pécsi asszony összehajtott cédulát tesz az asztalra. „Elkészült a kék pulóvered. Anyád.” Az asszony megígérteti veled, hogy 6 nap múlva elmész haza érte. | Morál +8. |
+| 6. | Négy szó | A füzet mellett egy kitépett lapot találsz. Nem leszünk soha szabadok. | Nincs. |
+| 7. | Az üres hely | Egy fegyvercsempész mára ígért találkozót. A megbeszélt idő elmúlt. A pad üres, reméled, csak megfutamodott. | Morál −8. |
 | 8. | Az erdész rajza | Az erdész megáll az ajtóban, és belelapoz a füzetbe. Egy perc múlva ott a névsor mellett egy apró szarvas. „A lába túl hosszú lett” – mondja, de már nem radírozza ki. | Nincs. |
-| 9. | Odahaza | Az utolsó előtti lap tetején egy kérdés: „Mit csinálsz először odahaza?” Alatta Sándor régi bejegyzése: „Leveszem a cipőmet. Egyszer én is mezítláb megyek be a konyhába.” | Nincs. |
+| 9. | Odahaza | Az utolsó előtti lap tetején egy kérdés: „Mit csinálsz először odahaza?” Alatta Sándor régi bejegyzése: „Leveszem a cipőmet, és papucsban bemegyek a fűtött konyhába.” | Nincs. |
 | 10. | Az utolsó oldal | A füzet az első lapnál nyílik ki. A névsor alatt egy sor még üres. Este ide kerül, hányan maradtatok. | Nincs. A győzelemről az esti elszámolás dönt. |
 
 ## 4. A játék állapota
@@ -62,7 +62,7 @@ Minden elért napon pontosan egyszer, reggel, az első választás előtt kell k
 | Gyógyszer | 2 adag | Egész szám, minimum 0. Egy kezelés egy adagot fogyaszt. |
 | Felszerelés | 2 egység | Egész szám, minimum 0. Ha induláskor van felszerelés, egy sikeres pécsi út egy egységet használ el. Ez +2 élelmet vagy +1 gyógyszert, illetve felszerelést tesz hozzá a választott cél hozamához. |
 | Egyéni morál | 50 fejenként | 0–100. Nulla morálnál a tag végleg távozik, és egyszer +25 veszélyt okoz. Legalább 40-es csapatátlagnál a helyi út 3 adag élelmet hoz, alatta 2-t. |
-| Veszély | 10 | 0–100. Minden reggel −3, az elsőt is beleértve. Az út, a pletyka, a rádió és a távozás szabályait lásd lejjebb. |
+| Veszély | 10 | 0–100. Az első reggelen 10 pont. A második naptól reggelente 3 ponttal csökken a veszély, amíg el nem éri a nullát. Az út, a pletyka, a rádió és a távozás szabályait lásd lejjebb. |
 | Pécsi sérülés esélye | 20% fejenként az első napon | A 2–10. nap elején egyszer 4,5 százalékponttal nő, az utak számától függetlenül. Minden halál vagy végleges távozás azonnal 10 százalékponttal csökkenti az esélyt, a táborban is. A határok 0 és 100%. Elfogáskor a menet azonnal véget ér. Egyébként minden aktív tag külön dob az út indulásakor érvényes eséllyel. Egy sérülés 20 életerőbe kerül. Ha senki sem tér haza, a csapat nem kapja meg a készletet. |
 | Csoport | 4 fő | A létszám a pozitív életerejű és pozitív morálú tagok száma. Tagot nem törlünk a névsorból. |
 | Egyéni életerő | 80 fejenként | 0–100. A 0 végleges kiesés. Kezelni az 1–99 közötti életerejű tagokat lehet. |
@@ -74,7 +74,7 @@ A változásokat a modell saját metódusai végzik. Minden kijelzett változás
 1. Reggel a program kiírja a nap címét és jelenetét, alkalmazza az esetleges hatást, majd megmutatja a készleteket, a tagok állapotát és az esti ételigényt.
 2. A játékos választ egy reggeli akciót. Az eredményről rövid visszajelzést kap. Azonnali vereségnél a játék lezárul.
 3. A kijelölt napokon most következik egy véletlen esemény. Az esemény és a hatása még a délutáni döntés előtt látszik. Az azonnali vereséget itt is ellenőrizni kell.
-4. A játékos délután, majd este is választ egy akciót. Minden választás előtt látszik a napszak, a készlet, az esti ételigény és a veszély. Az akció után ismét azonnal ellenőrizni kell a vereséget.
+4. A játékos délután, majd este is választ egy akciót. Minden napszak elején, a vacsorát is beleértve, látszik a teljes névsor a társak aktuális állapotával, a készlet, az esti ételigény és a veszély. Az akció után ismét azonnal ellenőrizni kell a vereséget.
 5. Este a szükséges alapadagok száma a táborban maradt emberek számával egyezik meg. Ha kevés az étel, a csoport egyenlően osztozik. A hiányzó adagok mindegyike **5 életerőpont veszteséget jelent minden táborban maradt tagnak**. Például négy ember és két adag étel esetén a készlet 0 lesz, és fejenként 10 életerő fogy. Az esti akció után név szerint megkérdezzük a csapatban maradt tagok adagját. Dupla adagra csak az alapadagokon felüli szabad étel költhető (+18 egyéni morál). A sérülten befejezett egymást követő napok száma esténként 2-vel szorozva adja az egyéni levonást. Teljes gyógyuláskor a számláló azonnal nullázódik. A vacsora bónuszát és levonását egyszerre kell elszámolni. A nulla morálú tag a névsorban marad, de már nem eszik, nem gyógyítható és nem számít bele a ranglista létszámába.
 6. Az esti elszámolás végével a befejezett napok száma eggyel nő. Ha mindenki kiesett, vereség következik. Ha ez a tizedik lezárt nap, van aktív tag és a veszély 100 alatti, győzelem következik. Egyébként kezdődik az új nap. A tizedik esti akció után, de az elszámolás előtt bekövetkező elfogás így 9 befejezett napot ér.
 
@@ -84,7 +84,7 @@ A változásokat a modell saját metódusai végzik. Minden kijelzett változás
 |---|---|---|
 | 1. Pihenés | Minden jelen lévő tag +3 morált nyer, legfeljebb 100-ig. | „Ferenc morálja: 35 → 38.” |
 | 2. Helyi beszerzés | A választható cél 3 élelem (40 alatti átlagmorálnál 2), 1 gyógyszer vagy 1 felszerelés. | „Ezzel tértetek vissza a táborba: 3 adag élelem.” |
-| 3. Pécsi beszerzőút | Egy kiválasztott erőforrás érkezik. Felszerelés nélkül 6 élelem, 2 gyógyszer vagy 2 felszerelés a hozam. Meglévő felszerelésből 1-et felhasználva 8 élelem, 3 gyógyszer vagy 3 felszerelés érkezik. A felszerelést célzó út nettó nyeresége mindkét esetben 2. Felszerelésnél a +18 veszély helyett 30% eséllyel +36 jár. Élelemnél és gyógyszernél az alap +18, de 45% eséllyel egy pletyka legfeljebb 10 pontot levon az út tényleges (100-nál korlátozott) növekményéből. Az út végső veszélye nem lehet alacsonyabb az indulási értéknél. A pécsi út menüje egyszer mutatja az egyéni sérülési esélyt, az út költségét és a különböző célokhoz tartozó veszélyszinteket. A választható készletek mellett a hazahozható mennyiség látható. Ha a veszély eléri a 100-at, az út elfogással végződik, hozam és felszerelésfogyás nélkül. | „Egy felszerelést elhasználtatok. Hoztatok 3 gyógyszert. Veszély: 28 → 46.” |
+| 3. Pécsi beszerzőút | Egy kiválasztott erőforrás érkezik. Felszerelés nélkül 6 élelem, 2 gyógyszer vagy 2 felszerelés a hozam. Meglévő felszerelésből 1-et felhasználva 8 élelem, 3 gyógyszer vagy 3 felszerelés érkezik. A felszerelést célzó út nettó nyeresége mindkét esetben 2. Felszerelésért indulva 70% eséllyel 18 ponttal, 30% eséllyel 38 ponttal nő a veszély. Élelemnél és gyógyszernél az alap +18, de 45% eséllyel egy pletyka legfeljebb 10 pontot levon az út tényleges (100-nál korlátozott) növekményéből. Az út végső veszélye nem lehet alacsonyabb az indulási értéknél. A pécsi út menüje egyszer mutatja az egyéni sérülési esélyt, az út költségét és a különböző célokhoz tartozó veszélyszinteket. A hazahozható mennyiségek már az akciómenüben, a pécsi út mellett megjelennek. Az út részleteinél minden kimenetelhez látható a veszély tényleges változása és végértéke. Ha a veszély eléri a 100-at, az út elfogással végződik, hozam és felszerelésfogyás nélkül. | „Egy felszerelést elhasználtatok. Hoztatok 3 gyógyszert. A veszély 18 ponttal nő (28 → 46/100).” |
 | 4. Beteg vagy sérült társ ellátása | A program életerő szerint növekvően, egyezésnél az eredeti névsor szerint listázza a kezelhető tagokat. A játékos választ. Egy gyógyszerért +25 életerő, legfeljebb 100. | „Sándor: 60 → 85 életerő. Gyógyszer: 2 → 1 adag.” |
 | 5. Rádióhallgatás | Egy napszak alatt egy hírt hallotok. A helyreigazítás 10 ponttal (15%), a postás vagy az orvos híre 13 ponttal (külön-külön 35%), az átmeneti amnesztia 30 ponttal (15%) csökkenti a veszélyt. Az amnesztia idején a pécsi kórházban a csapatban maradtak életereje 100-ra áll vissza, gyógyszer felhasználása nélkül. A veszély minimuma 0. | „Megszólal az eltűnt postás a rádióban. Elmondja, hogy épségben hazaért. Lefújták a keresést az erdőben.” |
 
@@ -97,13 +97,13 @@ A 2., 4., 6. és 8. napon, a reggeli akció után egy esemény történik. Új j
 | Jelleg | Cím | A játékosnak megjelenő szöveg | Hatás és feltétel |
 |---|---|---|---|
 | Kedvező | Ráncos almák | Egy asszony egy szatyor almát hagy az asztalon. „A foltosakat egyétek először.” | Élelem +2. |
-| Kedvező | A kabátbélés | Kabátfoltozás közben egy bontatlan gyógyszeres tasak kerül elő a bélésből. A felirat még olvasható. | Gyógyszer +1. |
-| Kedvező | A lámpa | Valaki addig igazgatja a lámpa érintkezőjét, amíg kigyullad. Most először a füzet apró betűit is el lehet olvasni. | Felszerelés +1. |
+| Kedvező | A kabátbélés | Kabátfoltozás közben egy bontatlan gyógyszeres tasak kerül elő a zsebéből. | Gyógyszer +1. |
+| Kedvező | A lámpa | Valaki addig igazgatja a lámpa érintkezőjét, amíg az kigyullad. Most először a füzet apró betűit is el lehet olvasni. | Felszerelés +1. |
 | Kedvező | A hiányzó strófa | A dal eddig a második sornál mindig elakadt. Ma végre eszébe jut valakinek a folytatás. | Morál +5. Csak 100 alatti morálnál. |
 | Kedvezőtlen | Láz | [Név] délben félretolja a bögréjét. Magára húzza a pokrócot. Mikor megtapintjátok a homlokát, szinte éget. | Egy egyenletesen sorsolt élő tag életereje −10. A szövegbe az érintett neve kerül. |
-| Kedvezőtlen | A zsák szája | Kicsúszik a zsák madzagja. Mire megfogjátok, egy marék dara már a sárban van. | Élelem −1. Csak meglévő készletnél. |
+| Kedvezőtlen | A zsák szája | Kicsúszik a zsák madzagja. Mire megfogjátok, három marék liszt már a sárban van. | Élelem −1. Csak meglévő készletnél. |
 | Kedvezőtlen | Repedt fazék | A fazék alján hajszálrepedés fut végig. Mire megtöltitek vízzel, már tócsa gyűlik alatta. | Felszerelés −1. Csak meglévő készletnél. |
-| Kedvezőtlen | Rossz álom | A reggeli után a megkezdett mondatok újra meg újra félbeszakadnak. Az éjszaka még ott ül az asztalnál. | Morál −5. Csak pozitív morálnál. |
+| Kedvezőtlen | Rossz álom | A reggeli után a megkezdett mondatok újra meg újra félbeszakadnak. Az üldözési mánia még ott ül az asztalnál. | Morál −5. Csak pozitív morálnál. |
 
 Az első változat beállításaival minden eseménynapon van sorsolható jelölt. A két kedvezőtlen sorsoláshoz a Láz és a Rossz álom is rendelkezésre állhat: a még aktív tagok morálja pozitív. A sorsoláshoz a vezérlő kívülről kapjon egy `Random` példányt, hogy a tesztekben rögzített maggal megismételhető legyen egy menet.
 

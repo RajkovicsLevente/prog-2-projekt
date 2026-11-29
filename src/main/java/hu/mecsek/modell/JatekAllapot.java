@@ -198,6 +198,12 @@ public final class JatekAllapot {
     public String veszelytModosit(int valtozas) {
         int elotte = veszely;
         veszely = Math.max(0, Math.min(100, veszely + valtozas));
-        return "Veszély: %d → %d/100.".formatted(elotte, veszely);
+        return veszelyValtozasLeirasa(elotte, veszely);
+    }
+
+    public static String veszelyValtozasLeirasa(int elotte, int utana) {
+        if (elotte == utana) return "A veszély változatlan (%d/100).".formatted(utana);
+        return "A veszély %d ponttal %s (%d → %d/100).".formatted(
+                Math.abs(utana - elotte), utana > elotte ? "nő" : "csökken", elotte, utana);
     }
 }

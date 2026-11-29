@@ -40,7 +40,7 @@ class BeszerzesTest {
     void helyiUtCsakACeltNoveli(Eroforras cel, int elelem, int gyogyszer, int felszereles) {
         JatekVezerlo jatek = new JatekVezerlo(szakmak, szokasosUt);
         jatek.beszerzes(new HelyiBeszerzes(), cel);
-        keszletetEllenoriz(jatek.allapot(), elelem, gyogyszer, felszereles, 7);
+        keszletetEllenoriz(jatek.allapot(), elelem, gyogyszer, felszereles, 10);
     }
 
     @ParameterizedTest
@@ -48,7 +48,7 @@ class BeszerzesTest {
     void pecsiUtACeltHozzaEsElszamoljaAzUtat(Eroforras cel, int elelem, int gyogyszer, int felszereles) {
         JatekVezerlo jatek = new JatekVezerlo(szakmak, szokasosUt);
         jatek.beszerzes(new PecsiBeszerzout(), cel);
-        keszletetEllenoriz(jatek.allapot(), elelem, gyogyszer, felszereles, 25);
+        keszletetEllenoriz(jatek.allapot(), elelem, gyogyszer, felszereles, 28);
     }
 
     @Test

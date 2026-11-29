@@ -62,7 +62,7 @@ class JatekmenetTest {
                 assertEquals(nap, j.nap());
                 assertEquals(Napszak.REGGEL, j.napszak());
                 assertTrue(reggelek.add(j.jelenet().cim()));
-                assertTrue(j.reggeliHatas().contains("Reggeli enyhülés"));
+                assertEquals(nap > 1, j.reggeliHatas().contains("A veszély"));
                 String reggel = j.beszerzes(new HelyiBeszerzes(), Eroforras.ELELEM);
                 boolean esemenynap = List.of(2, 4, 6, 8).contains(nap);
                 assertEquals(esemenynap, reggel.contains("Esemény – "));

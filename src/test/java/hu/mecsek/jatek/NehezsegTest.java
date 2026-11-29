@@ -56,7 +56,7 @@ class NehezsegTest {
         Csoporttag ferenc = a.tagok().get(0);
         a.moraltModosit(-47);
         a.estiElszamolas(Set.of(ferenc));
-        a.moraltModosit(-1);
+        assertTrue(a.moraltModosit(-1).contains("A veszély 25 ponttal nő (10 → 35/100)."));
         assertEquals(1, a.csapatLetszama());
         assertEquals(85, a.veszely());
         Csoporttag tavozo = a.tagok().get(1);
@@ -81,20 +81,24 @@ class NehezsegTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"FELSZERELES,29,46","FELSZERELES,30,28","ELELEM,44,18",
+    @CsvSource({"FELSZERELES,29,48","FELSZERELES,30,28","ELELEM,44,18",
             "ELELEM,45,28","GYOGYSZER,44,18","GYOGYSZER,45,28"})
     void celSzerintiVarosiEsemeny(Eroforras cel, int dobas, int veszely) {
         var ut = new PecsiBeszerzout();
-        ut.ajanlat(a, cel);
+        String varhato = "A veszély %d ponttal nő (10 → %d/100).".formatted(veszely - 10, veszely);
+        assertTrue(ut.utleiras(a).contains(varhato));
         assertEquals(10, a.veszely());
-        ut.beszerez(a, cel, adottDobas(dobas));
+        assertTrue(ut.beszerez(a, cel, adottDobas(dobas)).contains(varhato));
         assertEquals(veszely, a.veszely());
     }
 
     @Test
     void pletykaNemCsokkentiAzInduloVeszelyt() {
         a.veszelytModosit(87);
-        new PecsiBeszerzout().beszerez(a, Eroforras.GYOGYSZER, adottDobas(0));
+        var ut = new PecsiBeszerzout();
+        assertTrue(ut.utleiras(a).contains("A veszély 3 ponttal nő (97 → 100/100)."));
+        assertTrue(ut.utleiras(a).contains("A veszély változatlan (97/100)."));
+        assertTrue(ut.beszerez(a, Eroforras.GYOGYSZER, adottDobas(0)).contains("A veszély változatlan (97/100)."));
         assertEquals(97, a.veszely());
         assertEquals(5, a.gyogyszer());
     }
@@ -122,21 +126,23 @@ class NehezsegTest {
     @ParameterizedTest
     @CsvSource({"0,10,erdészház", "14,10,erdészház", "15,13,postás", "49,13,postás",
             "50,13,gyógyszeres láda", "84,13,gyógyszeres láda", "85,30,átmeneti amnesztiát", "99,30,átmeneti amnesztiát"})
-    void radioEgyNapszakotFogyasztEsMindenReggelEnyhulAVeszely(int dobas, int enyhules, String hir) {
+    void radioEgyNapszakotFogyasztEsAMasodikNaptolEnyhulReggelAVeszely(int dobas, int enyhules, String hir) {
         JatekVezerlo j = new JatekVezerlo(szakmak, adottDobas(dobas));
-        assertEquals(7, j.allapot().veszely());
+        assertEquals(10, j.allapot().veszely());
+        assertTrue(j.reggeliHatas().isEmpty());
         j.allapot().veszelytModosit(40);
         String adas = j.radiozik();
         assertTrue(adas.contains(hir));
         for (Csoporttag tag : j.allapot().tagok()) {
             assertEquals(enyhules == 30 ? 100 : 80, tag.eletero());
         }
-        assertEquals(47 - enyhules, j.allapot().veszely());
+        assertEquals(50 - enyhules, j.allapot().veszely());
         assertEquals(Napszak.DELUTAN, j.napszak());
         j.pihen(); j.pihen(); j.vacsora(Set.of());
-        assertEquals(44 - enyhules, j.allapot().veszely());
+        assertEquals(47 - enyhules, j.allapot().veszely());
+        assertTrue(j.reggeliHatas().contains("3 ponttal csökken"));
         j.allapot().veszelytModosit(3 - j.allapot().veszely());
-        assertTrue(j.radiozik().contains("Veszély: 3 → 0/100."));
+        assertTrue(j.radiozik().contains("A veszély 3 ponttal csökken (3 → 0/100)."));
         assertEquals(0, j.allapot().veszely());
     }
 
