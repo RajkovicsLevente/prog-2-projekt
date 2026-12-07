@@ -44,6 +44,10 @@ java -jar target/mecseki-lathatatlanok-0.1.0-SNAPSHOT.jar
 
 A `modell` csomag őrzi a névsort és a készleteket. A `jatek` csomagban a `JatekVezerlo` közös `BeszerzesiStrategia` típuson keresztül futtatja a választott beszerzést. A `HelyiBeszerzes` egy kiválasztott készletet növel, élelemnél a morált is figyelembe veszi. A `PecsiBeszerzout` a választott cél, a veszély és a rendelkezésre álló felszerelés alapján számol. A **Strategy** minta révén ez a két szabály a vezérlőtől és a konzol beolvasási kódjától függetlenül tesztelhető. A felület a `felulet` csomagban van.
 
+[A Strategy minta osztálydiagramja és működése egy játékpéldán](docs/design-pattern.md)
+
+[A játék algoritmusai lépésről lépésre, folyamatábrákkal és egy végigjátszható bemutatóval](docs/algoritmusok.md)
+
 ## Ranglista
 
 A lezárt győzelmek és vereségek a munkakönyvtárhoz képest a `data/ranglista.tsv` fájlba kerülnek. Az IntelliJ-ben és a terminálban is a projekt gyökeréből indítsd a játékot, hogy ugyanazt a listát lásd. A ranglista a győzelmekkel kezdődik, majd a teljesített napok és a csapatban maradt tagok száma dönt. Azonos helyezésnél a korábbi bejegyzés kerül előrébb. A fájl minden eredményt őriz, a menü az első tízet mutatja. A félbehagyott menet kimarad. A játék jelzi a hibás adatsorokat és az írási hibákat.
